@@ -48,11 +48,17 @@ function analyse(doc: CVDoc, pages: number): Finding[] {
             f.push({ level: 'info', text: `„${name}“: Enddatum liegt in der Zukunft – stimmt das?`, target: s.id })
         }
       }
-      // reverse chronological check
-      const dated = vis.filter((e) => /^\d{4}-\d{2}$/.test(e.start))
+      // reverse chronological: ongoing entries first, then by end date (start date breaks ties)
+      const ym = /^\d{4}-\d{2}$/
+      const dated = vis.filter((e) => ym.test(e.start))
+      const key = (e: (typeof dated)[number]) => `${e.current ? '9999-99' : ym.test(e.end) ? e.end : e.start}|${e.start}`
       for (let i = 1; i < dated.length; i++) {
-        if (dated[i].start > dated[i - 1].start) {
-          f.push({ level: 'info', text: `„${s.title}“ ist nicht absteigend nach Startdatum sortiert.`, target: s.id })
+        if (key(dated[i]) > key(dated[i - 1])) {
+          f.push({
+            level: 'info',
+            text: `„${s.title}“: „${dated[i].title || 'Eintrag'}“ ist aktueller als „${dated[i - 1].title || 'Eintrag'}“ und sollte darüber stehen (laufende Einträge zuerst, dann nach Enddatum).`,
+            target: s.id,
+          })
           break
         }
       }
