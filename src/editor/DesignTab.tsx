@@ -161,7 +161,7 @@ export function DesignTab({ doc, update }: { doc: CVDoc; update: Update }) {
           checked={doc.basics.photoVisible}
           onChange={(v) => update((x) => ({ ...x, basics: { ...x.basics, photoVisible: v } }))}
           label="Foto anzeigen"
-          hint={doc.basics.photo ? undefined : 'Noch kein Foto – unter Schreiben → Grunddaten hochladen.'}
+          hint={doc.basics.photo ? undefined : 'Noch kein Foto – solange wird ein Platzhalter angezeigt. Hochladen unter Schreiben → Grunddaten.'}
         />
       </section>
 

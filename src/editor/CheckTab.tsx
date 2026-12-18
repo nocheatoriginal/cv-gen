@@ -17,7 +17,9 @@ function analyse(doc: CVDoc, pages: number): Finding[] {
     f.push({ level: 'warn', text: `E-Mail „${b.email}“ sieht ungültig aus.`, target: 'basics' })
   if (!b.phone.trim()) f.push({ level: 'warn', text: 'Telefonnummer fehlt.', target: 'basics' })
   if (!b.title.trim()) f.push({ level: 'info', text: 'Eine Berufsbezeichnung unter dem Namen hilft beim schnellen Einordnen.', target: 'basics' })
-  if (doc.lang === 'de' && !b.photo) f.push({ level: 'info', text: 'In Deutschland ist ein Bewerbungsfoto üblich (aber optional).', target: 'basics' })
+  if (!b.photo && b.photoVisible)
+    f.push({ level: 'warn', text: 'Statt eines Fotos ist der Platzhalter zu sehen. Lade ein Foto hoch oder entferne den Platzhalter.', target: 'basics' })
+  else if (doc.lang === 'de' && !b.photo) f.push({ level: 'info', text: 'In Deutschland ist ein Bewerbungsfoto üblich (aber optional).', target: 'basics' })
 
   if (pages > 2) f.push({ level: 'warn', text: `Der Lebenslauf hat ${pages} Seiten. 1–2 Seiten sind üblich.`, target: 'list' })
 

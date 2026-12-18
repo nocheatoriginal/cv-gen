@@ -222,7 +222,15 @@ function BasicsEditor({ doc, update, back }: { doc: CVDoc; update: Update; back:
             <ImagePlus size={20} />
           </button>
         )}
-        <span className="muted small grow">{b.photo ? (b.photoVisible ? 'Foto auf der Seite.' : 'Foto ausgeblendet.') : 'Kein Foto.'}</span>
+        <span className="muted small grow">
+          {b.photo
+            ? b.photoVisible
+              ? 'Foto auf der Seite.'
+              : 'Foto ausgeblendet.'
+            : b.photoVisible
+              ? 'Kein Foto – Platzhalter wird angezeigt.'
+              : 'Kein Foto.'}
+        </span>
         <button className="btn" onClick={() => setPhotoOpen(true)}>
           {b.photo ? (
             <>
@@ -234,7 +242,7 @@ function BasicsEditor({ doc, update, back }: { doc: CVDoc; update: Update; back:
             </>
           )}
         </button>
-        {b.photo && (
+        {b.photo ? (
           <>
             <IconButton title={b.photoVisible ? 'Foto ausblenden' : 'Foto einblenden'} onClick={() => set({ photoVisible: !b.photoVisible })}>
               {b.photoVisible ? <Eye size={17} /> : <EyeOff size={17} />}
@@ -243,6 +251,14 @@ function BasicsEditor({ doc, update, back }: { doc: CVDoc; update: Update; back:
               <Trash2 size={17} />
             </IconButton>
           </>
+        ) : b.photoVisible ? (
+          <IconButton title="Platzhalter entfernen" danger onClick={() => set({ photoVisible: false })}>
+            <Trash2 size={17} />
+          </IconButton>
+        ) : (
+          <IconButton title="Platzhalter wieder anzeigen" onClick={() => set({ photoVisible: true })}>
+            <EyeOff size={17} />
+          </IconButton>
         )}
       </div>
 

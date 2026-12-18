@@ -111,15 +111,19 @@ export function Contacts({ doc, layout }: { doc: CVDoc; layout: 'list' | 'row' |
 
 export function Photo({ doc, size }: { doc: CVDoc; size?: number }) {
   const b = doc.basics
-  if (!b.photo || !b.photoVisible) return null
+  if (!b.photoVisible) return null
   const s = size ?? doc.design.photoSize
+  const cls = `cv-photo cv-photo-${doc.design.photoShape}`
+  const style = { width: `${s}mm`, height: `${s}mm` }
+  if (b.photo) return <img className={cls} src={b.photo} alt="" style={style} />
+  // no photo yet: neutral silhouette (removable via "Platzhalter entfernen")
   return (
-    <img
-      className={`cv-photo cv-photo-${doc.design.photoShape}`}
-      src={b.photo}
-      alt=""
-      style={{ width: `${s}mm`, height: `${s}mm` }}
-    />
+    <span className={`${cls} cv-photo-placeholder`} style={style} aria-hidden>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice">
+        <circle cx="50" cy="38" r="19" />
+        <path d="M12 104c0-24 17-38 38-38s38 14 38 38z" />
+      </svg>
+    </span>
   )
 }
 

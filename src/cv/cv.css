@@ -183,6 +183,16 @@
 .cv-photo-square {
   border-radius: 0;
 }
+.cv-photo-placeholder {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 14%, #fff);
+}
+.cv-photo-placeholder svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: color-mix(in srgb, var(--accent) 45%, #fff);
+}
 
 /* ---------- entries ---------- */
 .cv-entry-row {

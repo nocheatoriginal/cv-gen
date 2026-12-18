@@ -9,7 +9,8 @@ import type { Connect, Plugin } from 'vite'
  *   DELETE /api/cvs/:id    → delete one document
  * File name: "<name>--<id>.json", so the folder stays readable.
  */
-export const CV_DIR = 'cvs'
+/** Overridable, e.g. CV_DIR=/tmp/demo for screenshots without personal data. */
+export const CV_DIR = process.env.CV_DIR || 'cvs'
 
 const ID = /^[a-z0-9]{4,32}$/i
 

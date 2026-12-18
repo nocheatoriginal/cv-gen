@@ -11,6 +11,8 @@ cvs/
 *.heic
 *.json.bak
 !public/**
+# README-Bilder (nur Beispielprofil Max Mustermann)
+!docs/screenshots/*.png
 
 # System
 .DS_Store
