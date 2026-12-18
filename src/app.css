@@ -1251,6 +1251,34 @@ html.dark .popover {
   border-left: 1px solid #ddd;
   background: repeating-linear-gradient(transparent 0 8px, color-mix(in srgb, var(--t-accent) 25%, #fff) 8px 11px);
 }
+.thumb-moderntl .t-head {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 15%;
+  background: var(--t-side);
+}
+.thumb-moderntl .t-side {
+  right: 0;
+  top: 15%;
+  bottom: 0;
+  width: 30%;
+  background: color-mix(in srgb, var(--t-side) 10%, #fff);
+}
+.thumb-moderntl .t-main {
+  left: 22%;
+  width: 42%;
+  top: 20%;
+  gap: 5%;
+}
+.thumb-moderntl .t-main::before {
+  content: '';
+  position: absolute;
+  left: -10%;
+  top: 0;
+  bottom: -40%;
+  border-left: 1.5px solid var(--t-accent);
+}
 .thumb-executive .t-head {
   display: none;
 }
@@ -1663,4 +1691,95 @@ code {
 .variant-check {
   color: var(--accent);
   flex: none;
+}
+
+/* heading suggestions under the title field */
+.suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+.suggest-chip {
+  font-size: 12px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+.suggest-chip:hover {
+  border-color: var(--accent-line);
+  color: var(--fg-1);
+}
+.suggest-chip.on {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* =============== signature =============== */
+.modal.modal-wide {
+  width: min(600px, calc(100vw - 2rem));
+}
+.sig-pad-wrap {
+  position: relative;
+  border-radius: var(--radius);
+  background: #fff;
+  overflow: hidden;
+}
+.sig-pad {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  position: relative;
+  z-index: 1;
+}
+.sig-pad-line {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 24%;
+  border-top: 1px dashed #b9bac2;
+}
+.sig-pad-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #9a9ba3;
+  font-size: 13px;
+  pointer-events: none;
+}
+.sig-pad-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.sig-preview {
+  height: 84px;
+  margin-top: 0.6rem;
+  border-radius: var(--radius);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+}
+.sig-preview img {
+  max-width: 100%;
+  max-height: 68px;
+}
+.sig-preview .muted {
+  color: #8b8d96;
+}
+.sig-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.6rem 0 0.3rem;
+}
+.sig-row {
+  margin-top: 0.7rem;
 }

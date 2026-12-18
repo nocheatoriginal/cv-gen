@@ -96,6 +96,7 @@ export type TemplateId =
   | 'elegant'
   | 'compact'
   | 'timeline'
+  | 'moderntl'
   | 'minimal'
   | 'swiss'
   | 'harvard'
@@ -131,6 +132,15 @@ export interface Labels {
   present: string
 }
 
+/** "Ort, Datum" + signature at the end of the CV (common in Germany). */
+export interface Signature {
+  visible: boolean
+  image: string // transparent PNG data URL ('' = empty line for signing by hand)
+  place: string
+  date: string // '' = today's date, filled in automatically
+  showName: boolean
+}
+
 export interface CVDoc {
   id: string
   name: string
@@ -139,5 +149,6 @@ export interface CVDoc {
   labels: Labels
   basics: Basics
   sections: Section[]
+  signature: Signature
   design: Design
 }

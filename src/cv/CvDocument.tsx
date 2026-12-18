@@ -43,6 +43,7 @@ export function useCvStructure(doc: CVDoc) {
     }
     const hasHeader = !t.profileInSide
     if (!hasHeader) blocks.side.unshift({ key: 'profile', type: 'profile' })
+    if (doc.signature.visible) blocks.main.push({ key: 'signature', type: 'signature' })
     const byKey = new Map<string, Block>()
     for (const c of columns) for (const b of blocks[c]) byKey.set(b.key, b)
     return { columns, blocks, byKey, singleColumn, hasHeader }
@@ -53,6 +54,7 @@ export function pageStyle(doc: CVDoc): { className: string; style: CSSProperties
   const d = doc.design
   const className = [
     'cv-page',
+    templateInfo(d.template).base ? `tpl-${templateInfo(d.template).base}` : '',
     `tpl-${d.template}`,
     `hs-${d.headingStyle}`,
     d.uppercaseHeadings ? 'hs-upper' : '',

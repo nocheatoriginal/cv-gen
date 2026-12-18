@@ -70,7 +70,7 @@ function Editor({ api }: { api: DocsApi }) {
   useEffect(() => setView('list'), [doc.id])
   // if the open section disappears (deleted/undo), go back
   useEffect(() => {
-    if (view !== 'list' && view !== 'basics' && !doc.sections.some((s) => s.id === view)) setView('list')
+    if (view !== 'list' && view !== 'basics' && view !== 'signature' && !doc.sections.some((s) => s.id === view)) setView('list')
   }, [doc.sections, view])
 
   const fit = useCallback(() => {

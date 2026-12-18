@@ -350,7 +350,8 @@
 }
 
 .tpl-sidebar .cv-col-side .cv-chip,
-.tpl-modern .cv-col-side .cv-chip {
+.tpl-modern .cv-col-side .cv-chip,
+.tpl-moderntl .cv-col-side .cv-chip {
   background: #fff;
 }
 
@@ -576,6 +577,89 @@
 .tpl-timeline .cv-kind-tags .cv-chips {
   /* align with the timeline body */
   margin-left: 0;
+}
+
+/* ---------- signature ---------- */
+.cv-block-signature {
+  padding-top: calc(var(--sg) * 1.6);
+}
+.cv-signature {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8mm;
+  break-inside: avoid;
+}
+.cv-sig-place {
+  padding-bottom: calc(1.45em + 1.2mm);
+}
+.cv-sig-sign {
+  width: 62mm;
+  flex: none;
+}
+.cv-sig-pad {
+  height: 17mm;
+  display: flex;
+  align-items: flex-end;
+}
+.cv-sig-img {
+  display: block;
+  max-width: 100%;
+  max-height: 17mm;
+  margin-bottom: -1.5mm; /* ink slightly overlaps the line, like a real signature */
+}
+.cv-sig-name {
+  border-top: 0.25mm solid #3a3b42;
+  padding-top: 1.2mm;
+  font-size: 0.92em;
+  color: var(--muted);
+}
+
+/* ================= Template: Zeitstrahl Modern ================= */
+/* modern header + side column, timeline entries, tighter everything */
+.tpl-moderntl .cv-header {
+  padding: 7mm var(--m) 7mm calc(var(--m) + 2mm);
+  gap: 6mm;
+}
+.tpl-moderntl .cv-name {
+  font-size: 2.45em;
+}
+.tpl-moderntl .cv-header .cv-contacts {
+  margin-top: 2.2mm;
+  gap: 0.8mm 4mm;
+}
+.tpl-moderntl {
+  --main-pl: calc(var(--m) + 2mm);
+  --main-pr: 6mm;
+}
+.tpl-moderntl .cv-col-main {
+  padding-top: calc(var(--m) * 0.8);
+}
+.tpl-moderntl .cv-col-side {
+  padding: calc(var(--m) * 0.8) 5.5mm var(--m);
+}
+.tpl-moderntl .cv-h2 {
+  margin-bottom: 0.45em;
+}
+.tpl-moderntl .cv-entry-tl {
+  grid-template-columns: 19mm minmax(0, 1fr);
+  gap: 0 3.2mm;
+}
+.tpl-moderntl .cv-tl-date {
+  font-size: 0.88em;
+  line-height: 1.3;
+}
+.tpl-moderntl .cv-tl-body {
+  padding-left: 3.8mm;
+}
+.tpl-moderntl .cv-rich ul {
+  margin-top: 0.2em;
+}
+.tpl-moderntl .cv-rich li {
+  margin-top: 0.05em;
+}
+.tpl-moderntl .cv-col-side .cv-skill-text {
+  padding: 0.3mm 0;
 }
 
 /* ================= Template: Executive ================= */

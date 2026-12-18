@@ -2,11 +2,13 @@ import type { ReactNode } from 'react'
 import type { CVDoc, Column, Entry, Section, SkillItem } from '../types'
 import { formatRange, hrefFor, inline, prettyUrl, RichText } from './format'
 import { CONTACT_ICONS } from './icons'
+import { usesTimeline } from '../defaults'
 import type { ContactIcon } from '../types'
 
 /** A unit that pagination may move to the next page. */
 export type Block =
   | { key: string; type: 'profile' }
+  | { key: string; type: 'signature' }
   | { key: string; type: 'section'; sectionId: string; heading: boolean; items: string[] | null }
 
 export interface Ctx {
@@ -141,7 +143,7 @@ export function ProfileBlock({ doc }: { doc: CVDoc }) {
 }
 
 /** Full-width page header for the other templates. */
-const PHOTO_FIRST = new Set(['modern', 'compact', 'elegant'])
+const PHOTO_FIRST = new Set(['modern', 'moderntl', 'compact', 'elegant'])
 const CENTERED = new Set(['elegant', 'harvard'])
 
 export function Header({ doc }: { doc: CVDoc }) {
@@ -161,6 +163,30 @@ export function Header({ doc }: { doc: CVDoc }) {
   )
 }
 
+/** Today's date the way it is written under a CV in each language. */
+export function signatureDate(doc: CVDoc): string {
+  if (doc.signature.date.trim()) return doc.signature.date.trim()
+  const now = new Date()
+  return doc.lang === 'de'
+    ? now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    : now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+/** "Ort, Datum" on the left, signature over a line on the right. */
+export function SignatureBlock({ doc }: { doc: CVDoc }) {
+  const s = doc.signature
+  const placeDate = [s.place.trim(), signatureDate(doc)].filter(Boolean).join(', ')
+  return (
+    <div className="cv-signature">
+      <div className="cv-sig-place">{placeDate}</div>
+      <div className="cv-sig-sign">
+        <div className="cv-sig-pad">{s.image ? <img className="cv-sig-img" src={s.image} alt="" /> : null}</div>
+        <div className="cv-sig-name">{s.showName ? doc.basics.name : '\u00a0'}</div>
+      </div>
+    </div>
+  )
+}
+
 /* ---------- sections ---------- */
 
 function Heading({ section }: { section: Section }) {
@@ -177,12 +203,12 @@ function EntryView({ e, ctx }: { e: Entry; ctx: Ctx }) {
   const dates = formatRange(e, d.dateFormat, doc.lang, doc.labels.present)
   const link = e.url.trim() ? (
     <a className="cv-entry-url" href={hrefFor(e.url)}>
-      {d.template === 'timeline' ? prettyUrl(e.url) : e.url}
+      {usesTimeline(d.template) ? prettyUrl(e.url) : e.url}
     </a>
   ) : null
   const desc = e.description.trim() ? <RichText text={e.description} /> : null
 
-  if (d.template === 'timeline' && ctx.column === 'main') {
+  if (usesTimeline(d.template) && ctx.column === 'main') {
     return (
       <div className="cv-entry cv-entry-tl">
         <div className="cv-tl-date">{dates}</div>
@@ -335,6 +361,18 @@ export function BlockView({
   selected?: string | null
   onSelect?: (id: string) => void
 }): ReactNode {
+  if (block.type === 'signature') {
+    return (
+      <div
+        className={`cv-block cv-block-start cv-block-signature ${first ? 'is-first' : ''} ${selected === 'signature' ? 'is-selected' : ''}`}
+        data-key={block.key}
+        data-label={ctx.doc.lang === 'de' ? 'Unterschrift' : 'Signature'}
+        onClick={onSelect ? () => onSelect('signature') : undefined}
+      >
+        <SignatureBlock doc={ctx.doc} />
+      </div>
+    )
+  }
   if (block.type === 'profile') {
     return (
       <div

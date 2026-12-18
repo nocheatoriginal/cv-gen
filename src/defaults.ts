@@ -6,6 +6,7 @@ import type {
   Section,
   SectionKind,
   SectionPreset,
+  Signature,
   SkillItem,
   TemplateId,
 } from './types'
@@ -20,7 +21,7 @@ export const PRESET_INFO: Record<
   experience: { kind: 'entries', column: 'main', de: 'Berufserfahrung', en: 'Work Experience', hint: 'Jobs, Praktika' },
   education: { kind: 'entries', column: 'main', de: 'Bildungsweg', en: 'Education', hint: 'Studium, Schule' },
   projects: { kind: 'entries', column: 'main', de: 'Projekte', en: 'Projects', hint: 'Software-, Uni-Projekte' },
-  skills: { kind: 'skills', column: 'side', de: 'Fähigkeiten', en: 'Skills', hint: 'Mit Level-Anzeige' },
+  skills: { kind: 'skills', column: 'side', de: 'Kenntnisse', en: 'Skills', hint: 'Mit Level-Anzeige' },
   languages: { kind: 'skills', column: 'side', de: 'Sprachkenntnisse', en: 'Languages', hint: 'Mit Niveau' },
   certificates: { kind: 'entries', column: 'main', de: 'Zertifikate', en: 'Certificates', hint: 'Kurse, Zertifikate' },
   volunteering: { kind: 'entries', column: 'main', de: 'Ehrenamt', en: 'Volunteering', hint: 'Engagement' },
@@ -29,6 +30,24 @@ export const PRESET_INFO: Record<
   interests: { kind: 'tags', column: 'side', de: 'Interessen', en: 'Interests', hint: 'Hobbys als Schlagworte' },
   references: { kind: 'entries', column: 'main', de: 'Referenzen', en: 'References', hint: 'Ansprechpartner' },
   custom: { kind: 'entries', column: 'main', de: 'Eigener Abschnitt', en: 'Custom Section', hint: 'Frei gestaltbar' },
+}
+
+/** Common alternatives per heading, offered as one-click suggestions. */
+export const HEADING_SUGGESTIONS: Partial<Record<SectionPreset, Record<Lang, string[]>>> = {
+  summary: { de: ['Profil', 'Kurzprofil', 'Über mich'], en: ['Summary', 'Profile', 'About Me'] },
+  experience: {
+    de: ['Berufserfahrung', 'Beruflicher Werdegang', 'Praxiserfahrung'],
+    en: ['Work Experience', 'Professional Experience', 'Experience'],
+  },
+  education: { de: ['Bildungsweg', 'Ausbildung', 'Studium & Schule'], en: ['Education', 'Academic Background'] },
+  projects: { de: ['Projekte', 'Ausgewählte Projekte', 'Software-Projekte'], en: ['Projects', 'Selected Projects'] },
+  skills: {
+    de: ['Kenntnisse', 'IT-Kenntnisse', 'Technische Kenntnisse', 'Kompetenzen', 'Tech-Stack'],
+    en: ['Skills', 'Technical Skills', 'Tech Stack', 'Core Competencies'],
+  },
+  languages: { de: ['Sprachen', 'Sprachkenntnisse'], en: ['Languages'] },
+  certificates: { de: ['Zertifikate', 'Weiterbildungen'], en: ['Certificates', 'Certifications'] },
+  interests: { de: ['Interessen', 'Hobbys'], en: ['Interests', 'Hobbies'] },
 }
 
 export const PRESENT_LABEL: Record<Lang, string> = { de: 'Heute', en: 'Present' }
@@ -40,7 +59,12 @@ export interface TemplateInfo {
   twoColumn: boolean
   /** name, photo and contacts sit at the top of the (left) side column instead of a page header */
   profileInSide?: boolean
+  /** inherits the look of another template (its CSS class is added too) */
+  base?: TemplateId
 }
+
+/** Templates that render entries of the main column on a timeline. */
+export const usesTimeline = (id: TemplateId) => id === 'timeline' || id === 'moderntl'
 
 export const TEMPLATES: TemplateInfo[] = [
   { id: 'sidebar', name: 'Seitenleiste', desc: 'Farbige Spalte mit Foto & Kontakt', twoColumn: true, profileInSide: true },
@@ -50,6 +74,7 @@ export const TEMPLATES: TemplateInfo[] = [
   { id: 'elegant', name: 'Elegant', desc: 'Serifen, zentrierter Kopf', twoColumn: false },
   { id: 'compact', name: 'Kompakt', desc: 'Viel Inhalt auf einer Seite', twoColumn: true },
   { id: 'timeline', name: 'Zeitstrahl', desc: 'Daten links, Inhalt rechts', twoColumn: false },
+  { id: 'moderntl', name: 'Zeitstrahl Modern', desc: 'Farbiger Kopf, Zeitstrahl, kompakt', twoColumn: true, base: 'modern' },
   { id: 'swiss', name: 'Raster', desc: 'Überschriften in eigener Spalte', twoColumn: false },
   { id: 'minimal', name: 'Minimal', desc: 'Schlicht, ATS-freundlich', twoColumn: false },
   { id: 'harvard', name: 'Harvard', desc: 'Business-Standard mit Serifen', twoColumn: false },
@@ -124,6 +149,21 @@ export const TEMPLATE_DEFAULTS: Record<TemplateId, Partial<Design>> = {
   elegant: { headingStyle: 'plain', uppercaseHeadings: true, photoShape: 'circle', showIcons: true, highlightSummary: true },
   compact: { headingStyle: 'boxed', uppercaseHeadings: true, sideWidth: 30, skillStyle: 'chips', photoShape: 'rounded', showIcons: true, highlightSummary: true },
   timeline: { headingStyle: 'underline', uppercaseHeadings: false, photoShape: 'rounded', showIcons: true, highlightSummary: true },
+  moderntl: {
+    headingStyle: 'bar',
+    uppercaseHeadings: true,
+    sideWidth: 30,
+    photoShape: 'circle',
+    skillStyle: 'text',
+    showIcons: true,
+    highlightSummary: false,
+    photoSize: 30,
+    fontSize: 8.8,
+    lineHeight: 1.38,
+    margin: 10,
+    sectionGap: 4.5,
+    entryGap: 2.6,
+  },
   swiss: { headingStyle: 'plain', uppercaseHeadings: false, photoShape: 'rounded', skillStyle: 'text', showIcons: true, highlightSummary: false },
   minimal: { headingStyle: 'underline', uppercaseHeadings: true, photoShape: 'square', skillStyle: 'text', showIcons: false, highlightSummary: false },
   harvard: {
@@ -140,17 +180,18 @@ export const TEMPLATE_DEFAULTS: Record<TemplateId, Partial<Design>> = {
   },
 }
 
-const TYPO_KEYS = ['bodyFont', 'headingFont', 'fontSize'] as const
+/** Follow the template only while the user hasn't changed them. */
+const SOFT_KEYS = ['bodyFont', 'headingFont', 'fontSize', 'lineHeight', 'margin', 'sectionGap', 'entryGap', 'photoSize'] as const
 
 /**
- * Design patch for switching templates. Fonts only follow the template when
- * the user kept the previous template's fonts; own choices stay untouched.
+ * Design patch for switching templates. Fonts, sizes and spacing only follow
+ * the template when the user kept the previous template's values.
  */
 export function switchTemplate(d: Design, to: TemplateId): Partial<Design> {
   const prev = TEMPLATE_DEFAULTS[d.template]
   const next = TEMPLATE_DEFAULTS[to]
   const patch: Partial<Design> = { ...next, template: to }
-  for (const k of TYPO_KEYS) {
+  for (const k of SOFT_KEYS) {
     const untouched = d[k] === (prev[k] ?? DEFAULT_DESIGN[k])
     if (untouched) (patch as Record<string, unknown>)[k] = next[k] ?? DEFAULT_DESIGN[k]
     else delete patch[k]
@@ -195,6 +236,8 @@ export function newSection(preset: SectionPreset, lang: Lang, p: Partial<Section
   }
 }
 
+export const emptySignature = (): Signature => ({ visible: false, image: '', place: '', date: '', showName: true })
+
 export function blankDoc(lang: Lang = 'de'): CVDoc {
   return {
     id: uid(),
@@ -221,6 +264,7 @@ export function blankDoc(lang: Lang = 'de'): CVDoc {
       newSection('skills', lang, { skills: [newSkill()] }),
       newSection('languages', lang, { skills: [newSkill({ level: 5 })] }),
     ],
+    signature: emptySignature(),
     design: { ...DEFAULT_DESIGN },
   }
 }
@@ -315,6 +359,7 @@ export function sampleDoc(): CVDoc {
         ],
       }),
     ],
+    signature: { ...emptySignature(), visible: true, place: 'Musterstadt' },
     design: { ...DEFAULT_DESIGN },
   }
 }
@@ -340,6 +385,7 @@ export function normalizeDoc(d: CVDoc): CVDoc {
     labels: { ...base.labels, ...d.labels },
     basics: { ...base.basics, ...d.basics, fields: d.basics?.fields ?? [] },
     design: { ...DEFAULT_DESIGN, ...d.design },
+    signature: { ...emptySignature(), ...d.signature },
     sections: (d.sections ?? []).map((s) => ({
       ...newSection(s.preset ?? 'custom', d.lang ?? 'de'),
       ...s,

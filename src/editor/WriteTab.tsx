@@ -9,15 +9,17 @@ import {
   PanelLeft,
   PanelRight,
   Pencil,
+  PenLine,
   Plus,
   Trash2,
   X,
 } from 'lucide-react'
 import type { CVDoc, Column, ContactIcon, CustomField, Entry, Section, SectionPreset, SkillItem } from '../types'
-import { newEntry, newSection, newSkill, PRESET_INFO, templateColumns, TEMPLATES, uid } from '../defaults'
+import { newEntry, newSection, newSkill, HEADING_SUGGESTIONS, PRESET_INFO, templateColumns, TEMPLATES, uid } from '../defaults'
 import { CONTACT_ICONS, SECTION_ICONS } from '../cv/icons'
 import { formatRange } from '../cv/format'
 import { PhotoDialog } from './PhotoDialog'
+import { SignatureEditor } from './Signature'
 import { Field, IconButton, moveById, Popover, TextArea, TextInput, useSortable } from './ui'
 
 type Update = (fn: (d: CVDoc) => CVDoc, key?: string) => void
@@ -31,6 +33,7 @@ interface Props {
 
 export function WriteTab({ doc, update, view, setView }: Props) {
   if (view === 'basics') return <BasicsEditor doc={doc} update={update} back={() => setView('list')} />
+  if (view === 'signature') return <SignatureEditor doc={doc} update={update} back={() => setView('list')} />
   const section = doc.sections.find((s) => s.id === view)
   if (section) return <SectionEditor doc={doc} section={section} update={update} back={() => setView('list')} />
   return <SectionList doc={doc} update={update} open={setView} />
@@ -166,6 +169,21 @@ function SectionList({ doc, update, open }: { doc: CVDoc; update: Update; open: 
           {doc.sections.map(renderRow)}
         </ul>
       )}
+
+      <button className={`card-row basics-row sig-row ${doc.signature.visible ? '' : 'is-hidden'}`} onClick={() => open('signature')}>
+        <span className="row-icon">
+          <PenLine size={16} />
+        </span>
+        <span className="row-main">
+          <span className="row-title">Unterschrift</span>
+          <span className="row-sub">
+            {doc.signature.visible
+              ? [doc.signature.image ? 'Digital unterschrieben' : 'Leere Linie', doc.signature.place].filter(Boolean).join(' · ')
+              : 'Ausgeblendet – Ort, Datum und Unterschrift'}
+          </span>
+        </span>
+        <ChevronRight size={16} className="row-chev" />
+      </button>
 
       <div className="add-wrap">
         <button className="btn dashed full" onClick={() => setAdding((v) => !v)}>
@@ -372,6 +390,23 @@ function SectionEditor({ doc, section, update, back }: { doc: CVDoc; section: Se
       <div className={twoCol ? 'grid-2-1' : ''}>
         <Field label="Überschrift" hint={`Standard: „${PRESET_INFO[section.preset].de}“ / „${PRESET_INFO[section.preset].en}“`}>
           <TextInput value={section.title} onChange={(v) => set({ title: v }, `s.t.${section.id}`)} />
+          {HEADING_SUGGESTIONS[section.preset] && (
+            <span className="suggest">
+              {HEADING_SUGGESTIONS[section.preset]![doc.lang].map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={`suggest-chip ${t === section.title ? 'on' : ''}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    set({ title: t })
+                  }}
+                >
+                  {t}
+                </button>
+              ))}
+            </span>
+          )}
         </Field>
         {twoCol && (
           <Field label="Spalte">
