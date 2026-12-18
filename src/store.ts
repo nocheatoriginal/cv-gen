@@ -9,7 +9,7 @@ const HISTORY_LIMIT = 150
 const COALESCE_MS = 900
 const SAVE_DELAY = 400
 
-export const CV_FOLDER = 'lebenslaeufe/'
+export const CV_FOLDER = 'cvs/'
 
 interface State {
   ready: boolean

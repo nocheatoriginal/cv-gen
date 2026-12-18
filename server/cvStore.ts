@@ -3,13 +3,13 @@ import path from 'node:path'
 import type { Connect, Plugin } from 'vite'
 
 /**
- * Stores every CV as a JSON file in `lebenslaeufe/` (git-ignored).
+ * Stores every CV as a JSON file in `cvs/` (git-ignored).
  *   GET    /api/cvs        → all documents
  *   PUT    /api/cvs/:id    → create / overwrite one document
  *   DELETE /api/cvs/:id    → delete one document
  * File name: "<name>--<id>.json", so the folder stays readable.
  */
-export const CV_DIR = 'lebenslaeufe'
+export const CV_DIR = 'cvs'
 
 const ID = /^[a-z0-9]{4,32}$/i
 
@@ -21,7 +21,7 @@ function slug(name: string) {
     .replace(/[^a-zA-Z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 60)
-  return s || 'lebenslauf'
+  return s || 'cv'
 }
 
 async function filesFor(dir: string, id: string) {

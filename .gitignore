@@ -3,7 +3,7 @@ node_modules/
 dist/
 
 # Private Daten – niemals committen
-lebenslaeufe/
+cvs/
 *.pdf
 *.jpg
 *.jpeg

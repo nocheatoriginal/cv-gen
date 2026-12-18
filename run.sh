@@ -23,9 +23,9 @@ if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   exit 1
 fi
 
-mkdir -p lebenslaeufe
+mkdir -p cvs
 echo "→ Lebenslauf-Generator läuft auf $URL"
-echo "  Deine Lebensläufe liegen in: $(pwd)/lebenslaeufe"
+echo "  Deine Lebensläufe liegen in: $(pwd)/cvs"
 echo "  Beenden mit Ctrl+C"
 echo
 

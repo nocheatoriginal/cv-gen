@@ -12,7 +12,7 @@ Das Terminal bleibt offen, solange die App läuft. **Ctrl+C** beendet den Server
 
 ## Wo liegen meine Lebensläufe?
 
-Jede Variante liegt als JSON-Datei (inkl. Foto) im Ordner `lebenslaeufe/` und wird beim Start automatisch geladen.
+Jede Variante liegt als JSON-Datei (inkl. Foto) im Ordner `cvs/` und wird beim Start automatisch geladen.
 Der Ordner ist per `.gitignore` von git ausgeschlossen, genau wie PDFs und Bilder.
 
 ## Funktionen
