@@ -32,11 +32,29 @@ export function formatDate(value: string, fmt: DateFormat, lang: Lang): string {
   }
 }
 
-export function formatRange(e: Entry, fmt: DateFormat, lang: Lang, present: string): string {
-  const s = formatDate(e.start, fmt, lang)
-  const end = e.current ? present : formatDate(e.end, fmt, lang)
+type Span = Pick<Entry, 'start' | 'end' | 'current'>
+
+/** All time spans of an entry that have any date, oldest first. */
+export function entrySpans(e: Entry): Span[] {
+  return [e, ...(e.periods ?? [])]
+    .filter((p) => p.start.trim() || p.end.trim() || p.current)
+    .sort((a, b) => (a.start || a.end).localeCompare(b.start || b.end))
+}
+
+function formatSpan(p: Span, fmt: DateFormat, lang: Lang, present: string): string {
+  const s = formatDate(p.start, fmt, lang)
+  const end = p.current ? present : formatDate(p.end, fmt, lang)
   if (s && end) return s === end ? s : `${s} – ${end}`
   return s || end
+}
+
+/** One formatted string per time span (oldest first). */
+export function formatRanges(e: Entry, fmt: DateFormat, lang: Lang, present: string): string[] {
+  return entrySpans(e).map((p) => formatSpan(p, fmt, lang, present))
+}
+
+export function formatRange(e: Entry, fmt: DateFormat, lang: Lang, present: string): string {
+  return formatRanges(e, fmt, lang, present).join(', ')
 }
 
 export const prettyUrl = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '')

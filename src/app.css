@@ -1783,3 +1783,21 @@ code {
 .sig-row {
   margin-top: 0.7rem;
 }
+
+/* extra time spans of an entry */
+.period {
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--border);
+}
+.period-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.35rem;
+}
+.link-btn.small {
+  font-size: 13px;
+  margin-top: 0.5rem;
+}

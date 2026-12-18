@@ -14,7 +14,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import type { CVDoc, Column, ContactIcon, CustomField, Entry, Section, SectionPreset, SkillItem } from '../types'
+import type { CVDoc, Column, ContactIcon, CustomField, Entry, Period, Section, SectionPreset, SkillItem } from '../types'
 import { newEntry, newSection, newSkill, HEADING_SUGGESTIONS, PRESET_INFO, templateColumns, TEMPLATES, uid } from '../defaults'
 import { CONTACT_ICONS, SECTION_ICONS } from '../cv/icons'
 import { formatRange } from '../cv/format'
@@ -480,7 +480,7 @@ function EntriesEditor({ doc, section, set }: { doc: CVDoc; section: Section; se
                   <IconButton
                     title="Duplizieren"
                     onClick={() => {
-                      const copy = { ...e, id: uid() }
+                      const copy = { ...e, id: uid(), periods: e.periods.map((p) => ({ ...p, id: uid() })) }
                       const list = section.entries.slice()
                       list.splice(i + 1, 0, copy)
                       set({ entries: list })
@@ -523,6 +523,42 @@ function EntriesEditor({ doc, section, set }: { doc: CVDoc; section: Section; se
                       <input type="checkbox" checked={e.current} onChange={(ev) => setEntry(e.id, { current: ev.target.checked })} />
                       Aktuell / bis heute („{doc.labels.present}“)
                     </label>
+                    {e.periods.map((p, pi) => {
+                      const setPeriod = (patch: Partial<Period>) =>
+                        setEntry(e.id, { periods: e.periods.map((x) => (x.id === p.id ? { ...x, ...patch } : x)) })
+                      return (
+                        <div key={p.id} className="period">
+                          <span className="field-label">Weiterer Zeitraum {e.periods.length > 1 ? pi + 1 : ''}</span>
+                          <div className="period-row">
+                            <DateInput value={p.start} onChange={(v) => setPeriod({ start: v })} placeholder="Von" />
+                            {p.current ? (
+                              <div className="input disabled">{doc.labels.present}</div>
+                            ) : (
+                              <DateInput value={p.end} onChange={(v) => setPeriod({ end: v })} placeholder="Bis" />
+                            )}
+                            <IconButton
+                              title="Zeitraum entfernen"
+                              danger
+                              onClick={() => setEntry(e.id, { periods: e.periods.filter((x) => x.id !== p.id) })}
+                            >
+                              <Trash2 size={15} />
+                            </IconButton>
+                          </div>
+                          <label className="check">
+                            <input type="checkbox" checked={p.current} onChange={(ev) => setPeriod({ current: ev.target.checked })} />
+                            Bis heute
+                          </label>
+                        </div>
+                      )
+                    })}
+                    <button
+                      type="button"
+                      className="link-btn small"
+                      title="Für Unterbrechungen, z. B. Praxis- oder Auslandssemester dazwischen"
+                      onClick={() => setEntry(e.id, { periods: [...e.periods, { id: uid(), start: '', end: '', current: false }] })}
+                    >
+                      <Plus size={15} /> Weiteren Zeitraum hinzufügen
+                    </button>
                     <Field label="Link (optional)">
                       <TextInput value={e.url} onChange={(v) => setEntry(e.id, { url: v }, `e.u.${e.id}`)} placeholder="https://…" />
                     </Field>
@@ -551,7 +587,7 @@ function EntriesEditor({ doc, section, set }: { doc: CVDoc; section: Section; se
 }
 
 /** Accepts "03/2025", "3.2025", "2025-03", "2025" or free text (e.g. "Sommer 2024"). Stores "YYYY-MM". */
-function DateInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function DateInput({ value, onChange, placeholder = 'MM/JJJJ' }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
   const toDisplay = (v: string) => {
     const m = /^(\d{4})-(\d{2})$/.exec(v)
     return m ? `${m[2]}/${m[1]}` : v
@@ -571,7 +607,7 @@ function DateInput({ value, onChange }: { value: string; onChange: (v: string) =
     <input
       className="input pii"
       value={shown}
-      placeholder="MM/JJJJ"
+      placeholder={placeholder}
       onFocus={() => {
         setText(toDisplay(value))
         setFocus(true)

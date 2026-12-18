@@ -2,7 +2,7 @@
 
 Lokaler Lebenslauf-Editor mit Live-Vorschau, 11 Vorlagen und PDF-Export. Nichts wird hochgeladen.
 
-![Editor mit Live-Vorschau](docs/screenshots/editor.png)
+![Editor mit Live-Vorschau](preview.png)
 
 ## Starten
 
@@ -26,7 +26,7 @@ Der Ordner ist per `.gitignore` von git ausgeschlossen, genau wie PDFs und Bilde
 | ![Varianten-Liste mit aktivem Sichtschutz](docs/screenshots/files-privacy.png) | |
 
 
-- **Schreiben:** Grunddaten inkl. Foto-Upload mit Zuschnitt (ohne Foto erscheint ein Platzhalter, den man entfernen kann), eigene Kontaktfelder (LinkedIn, GitHub, …), Abschnitte hinzufügen, umbenennen, ausblenden, per Drag & Drop sortieren, Haupt- oder Seitenspalte wählen. Für Überschriften gibt es Vorschläge (z. B. „Kenntnisse“, „IT-Kenntnisse“, „Tech-Stack“). Beschreibungen: `- ` = Aufzählung, `**fett**`, `*kursiv*`, `[Text](url)`.
+- **Schreiben:** Grunddaten inkl. Foto-Upload mit Zuschnitt (ohne Foto erscheint ein Platzhalter, den man entfernen kann), eigene Kontaktfelder (LinkedIn, GitHub, …), Abschnitte hinzufügen, umbenennen, ausblenden, per Drag & Drop sortieren, Haupt- oder Seitenspalte wählen. Für Überschriften gibt es Vorschläge (z. B. „Kenntnisse“, „IT-Kenntnisse“, „Tech-Stack“). Einträge können mehrere Zeiträume haben (z. B. bei Unterbrechungen durch Praxis- oder Auslandssemester). Beschreibungen: `- ` = Aufzählung, `**fett**`, `*kursiv*`, `[Text](url)`.
 - **Design:** Vorlagen Seitenleiste, Executive, Modern, Klassisch, Elegant, Kompakt, Zeitstrahl, Zeitstrahl Modern (kompakt, passt gut auf eine Seite), Raster, Minimal (ATS-freundlich) und Harvard. Dazu Farben, 13 Schriften, Größen, Abstände, Überschriften-Stil, Skill-Darstellung (Punkte/Balken/Text/Chips), Fotoform und Datumsformat.
 - **Sprache:** DE/EN. „Überschriften übersetzen“ setzt alle Standard-Überschriften, jede ist zusätzlich frei editierbar. Über das Titel-Menü legst du per „Als englische Variante duplizieren“ eine zweite Version an.
 - **Unterschrift:** Ort, Datum und Unterschrift am Ende. Unterschrift zeichnen (Maus, Trackpad, Stift) oder ein Foto hochladen, das Papier wird automatisch entfernt. Ohne Bild bleibt die Linie zum Unterschreiben auf dem Ausdruck frei.

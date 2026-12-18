@@ -209,6 +209,7 @@ export function newEntry(p: Partial<Entry> = {}): Entry {
     start: '',
     end: '',
     current: false,
+    periods: [],
     url: '',
     description: '',
     ...p,

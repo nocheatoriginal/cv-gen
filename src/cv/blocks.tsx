@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { CVDoc, Column, Entry, Section, SkillItem } from '../types'
-import { formatRange, hrefFor, inline, prettyUrl, RichText } from './format'
+import { formatRanges, hrefFor, inline, prettyUrl, RichText } from './format'
 import { CONTACT_ICONS } from './icons'
 import { usesTimeline } from '../defaults'
 import type { ContactIcon } from '../types'
@@ -200,7 +200,15 @@ function Heading({ section }: { section: Section }) {
 function EntryView({ e, ctx }: { e: Entry; ctx: Ctx }) {
   const { doc } = ctx
   const d = doc.design
-  const dates = formatRange(e, d.dateFormat, doc.lang, doc.labels.present)
+  const ranges = formatRanges(e, d.dateFormat, doc.lang, doc.labels.present)
+  const dates = ranges.join(', ')
+  // several spans: each stays on one line, breaks only between spans
+  const dateNodes = ranges.map((r, i) => (
+    <span key={i} className="cv-date-span">
+      {r}
+      {i < ranges.length - 1 ? ', ' : ''}
+    </span>
+  ))
   const link = e.url.trim() ? (
     <a className="cv-entry-url" href={hrefFor(e.url)}>
       {usesTimeline(d.template) ? prettyUrl(e.url) : e.url}
@@ -211,7 +219,11 @@ function EntryView({ e, ctx }: { e: Entry; ctx: Ctx }) {
   if (usesTimeline(d.template) && ctx.column === 'main') {
     return (
       <div className="cv-entry cv-entry-tl">
-        <div className="cv-tl-date">{dates}</div>
+        <div className="cv-tl-date">
+          {ranges.map((r, i) => (
+            <div key={i}>{r}</div>
+          ))}
+        </div>
         <div className="cv-tl-body">
           <div className="cv-entry-row">
             <span className="cv-entry-title">{e.title}</span>
@@ -250,7 +262,7 @@ function EntryView({ e, ctx }: { e: Entry; ctx: Ctx }) {
       {(e.location || dates) && (
         <div className="cv-entry-row cv-entry-meta">
           <span>{e.location}</span>
-          {dates && <span className="cv-entry-date">{dates}</span>}
+          {dates && <span className="cv-entry-date">{dateNodes}</span>}
         </div>
       )}
       {link}

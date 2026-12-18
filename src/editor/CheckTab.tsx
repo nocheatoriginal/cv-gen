@@ -39,19 +39,30 @@ function analyse(doc: CVDoc, pages: number): Finding[] {
         if (!e.title.trim() && !e.subtitle.trim()) f.push({ level: 'warn', text: `Leerer Eintrag in „${s.title}“.`, target: s.id })
         if (['experience', 'education', 'volunteering'].includes(s.preset) && !e.start.trim())
           f.push({ level: 'warn', text: `„${name}“: Startdatum fehlt.`, target: s.id })
-        if (e.start && e.end && !e.current && /^\d{4}-\d{2}$/.test(e.start) && /^\d{4}-\d{2}$/.test(e.end) && e.end < e.start)
-          f.push({ level: 'error', text: `„${name}“: Enddatum liegt vor dem Startdatum.`, target: s.id })
-        if (e.end && /^\d{4}-\d{2}$/.test(e.end) && !e.current) {
+        const ym = /^\d{4}-\d{2}$/
+        const spans = [e, ...e.periods]
+        for (const p of spans) {
+          if (ym.test(p.start) && ym.test(p.end) && !p.current && p.end < p.start)
+            f.push({ level: 'error', text: `„${name}“: Enddatum liegt vor dem Startdatum.`, target: s.id })
           const now = new Date()
           const cur = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-          if (e.end > cur && s.preset === 'experience')
+          if (ym.test(p.end) && !p.current && p.end > cur && s.preset === 'experience')
             f.push({ level: 'info', text: `„${name}“: Enddatum liegt in der Zukunft – stimmt das?`, target: s.id })
         }
+        for (const p of e.periods)
+          if (!p.start.trim() && !p.end.trim() && !p.current)
+            f.push({ level: 'info', text: `„${name}“: Ein weiterer Zeitraum ist leer.`, target: s.id })
       }
       // reverse chronological: ongoing entries first, then by end date (start date breaks ties)
       const ym = /^\d{4}-\d{2}$/
       const dated = vis.filter((e) => ym.test(e.start))
-      const key = (e: (typeof dated)[number]) => `${e.current ? '9999-99' : ym.test(e.end) ? e.end : e.start}|${e.start}`
+      // an entry with several spans counts with its most recent one
+      const key = (e: (typeof dated)[number]) =>
+        [e, ...e.periods]
+          .filter((p) => ym.test(p.start))
+          .map((p) => `${p.current ? '9999-99' : ym.test(p.end) ? p.end : p.start}|${p.start}`)
+          .sort()
+          .at(-1)!
       for (let i = 1; i < dated.length; i++) {
         if (key(dated[i]) > key(dated[i - 1])) {
           f.push({

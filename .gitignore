@@ -13,6 +13,7 @@ cvs/
 !public/**
 # README-Bilder (nur Beispielprofil Max Mustermann)
 !docs/screenshots/*.png
+!/preview.png
 
 # System
 .DS_Store

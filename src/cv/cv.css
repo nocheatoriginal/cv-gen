@@ -229,6 +229,9 @@
   color: var(--muted);
 }
 .cv-entry-date {
+  text-align: right;
+}
+.cv-date-span {
   white-space: nowrap;
 }
 .cv-entry-url {
@@ -541,6 +544,9 @@
   display: grid;
   grid-template-columns: 27mm minmax(0, 1fr);
   gap: 0 4mm;
+}
+.cv-tl-date > div + div {
+  margin-top: 0.8mm;
 }
 .cv-tl-date {
   color: var(--accent);

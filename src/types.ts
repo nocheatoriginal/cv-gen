@@ -20,6 +20,14 @@ export type SectionPreset =
 
 export type Column = 'main' | 'side'
 
+/** An extra time span of an entry, e.g. when a job was interrupted. */
+export interface Period {
+  id: string
+  start: string
+  end: string
+  current: boolean
+}
+
 export interface Entry {
   id: string
   visible: boolean
@@ -29,6 +37,8 @@ export interface Entry {
   start: string // "YYYY-MM", "YYYY" or free text
   end: string
   current: boolean
+  /** further spans besides start/end (shown together, oldest first) */
+  periods: Period[]
   url: string
   description: string // lines; "- " / "• " prefix → bullet
 }
