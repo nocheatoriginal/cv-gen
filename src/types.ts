@@ -37,7 +37,7 @@ export interface Entry {
   start: string // "YYYY-MM", "YYYY" or free text
   end: string
   current: boolean
-  /** further spans besides start/end (shown together, oldest first) */
+  /** further spans besides start/end (shown together, newest first) */
   periods: Period[]
   url: string
   description: string // lines; "- " / "• " prefix → bullet

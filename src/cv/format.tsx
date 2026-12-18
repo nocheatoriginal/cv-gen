@@ -34,11 +34,12 @@ export function formatDate(value: string, fmt: DateFormat, lang: Lang): string {
 
 type Span = Pick<Entry, 'start' | 'end' | 'current'>
 
-/** All time spans of an entry that have any date, oldest first. */
+/** All time spans of an entry that have any date, newest first (like the CV itself). */
 export function entrySpans(e: Entry): Span[] {
+  const key = (p: Span) => `${p.current ? '9999-99' : p.end || p.start}|${p.start}`
   return [e, ...(e.periods ?? [])]
     .filter((p) => p.start.trim() || p.end.trim() || p.current)
-    .sort((a, b) => (a.start || a.end).localeCompare(b.start || b.end))
+    .sort((a, b) => key(b).localeCompare(key(a)))
 }
 
 function formatSpan(p: Span, fmt: DateFormat, lang: Lang, present: string): string {
@@ -48,7 +49,7 @@ function formatSpan(p: Span, fmt: DateFormat, lang: Lang, present: string): stri
   return s || end
 }
 
-/** One formatted string per time span (oldest first). */
+/** One formatted string per time span (newest first). */
 export function formatRanges(e: Entry, fmt: DateFormat, lang: Lang, present: string): string[] {
   return entrySpans(e).map((p) => formatSpan(p, fmt, lang, present))
 }
