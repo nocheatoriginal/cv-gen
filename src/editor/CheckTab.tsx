@@ -1,0 +1,121 @@
+import { AlertTriangle, CheckCircle2, Info } from 'lucide-react'
+import type { CVDoc } from '../types'
+
+type Level = 'error' | 'warn' | 'info'
+interface Finding {
+  level: Level
+  text: string
+  target: string // 'basics' | sectionId
+}
+
+function analyse(doc: CVDoc, pages: number): Finding[] {
+  const f: Finding[] = []
+  const b = doc.basics
+  if (!b.name.trim()) f.push({ level: 'error', text: 'Name fehlt.', target: 'basics' })
+  if (!b.email.trim()) f.push({ level: 'error', text: 'E-Mail-Adresse fehlt.', target: 'basics' })
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email.trim()))
+    f.push({ level: 'warn', text: `E-Mail „${b.email}“ sieht ungültig aus.`, target: 'basics' })
+  if (!b.phone.trim()) f.push({ level: 'warn', text: 'Telefonnummer fehlt.', target: 'basics' })
+  if (!b.title.trim()) f.push({ level: 'info', text: 'Eine Berufsbezeichnung unter dem Namen hilft beim schnellen Einordnen.', target: 'basics' })
+  if (doc.lang === 'de' && !b.photo) f.push({ level: 'info', text: 'In Deutschland ist ein Bewerbungsfoto üblich (aber optional).', target: 'basics' })
+
+  if (pages > 2) f.push({ level: 'warn', text: `Der Lebenslauf hat ${pages} Seiten. 1–2 Seiten sind üblich.`, target: 'list' })
+
+  for (const s of doc.sections) {
+    if (!s.visible) continue
+    if (!s.title.trim()) f.push({ level: 'warn', text: 'Ein Abschnitt hat keine Überschrift.', target: s.id })
+    if (s.kind === 'text') {
+      const n = s.text.trim().length
+      if (!n) f.push({ level: 'info', text: `„${s.title}“ ist leer und wird nicht gedruckt.`, target: s.id })
+      else if (n > 900) f.push({ level: 'warn', text: `„${s.title}“ ist mit ${n} Zeichen recht lang. Ziel: 300–600.`, target: s.id })
+    }
+    if (s.kind === 'entries') {
+      const vis = s.entries.filter((e) => e.visible)
+      if (!vis.length) f.push({ level: 'info', text: `„${s.title}“ hat keine sichtbaren Einträge.`, target: s.id })
+      for (const e of vis) {
+        const name = e.title || e.subtitle || 'Ohne Titel'
+        if (!e.title.trim() && !e.subtitle.trim()) f.push({ level: 'warn', text: `Leerer Eintrag in „${s.title}“.`, target: s.id })
+        if (['experience', 'education', 'volunteering'].includes(s.preset) && !e.start.trim())
+          f.push({ level: 'warn', text: `„${name}“: Startdatum fehlt.`, target: s.id })
+        if (e.start && e.end && !e.current && /^\d{4}-\d{2}$/.test(e.start) && /^\d{4}-\d{2}$/.test(e.end) && e.end < e.start)
+          f.push({ level: 'error', text: `„${name}“: Enddatum liegt vor dem Startdatum.`, target: s.id })
+        if (e.end && /^\d{4}-\d{2}$/.test(e.end) && !e.current) {
+          const now = new Date()
+          const cur = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+          if (e.end > cur && s.preset === 'experience')
+            f.push({ level: 'info', text: `„${name}“: Enddatum liegt in der Zukunft – stimmt das?`, target: s.id })
+        }
+      }
+      // reverse chronological check
+      const dated = vis.filter((e) => /^\d{4}-\d{2}$/.test(e.start))
+      for (let i = 1; i < dated.length; i++) {
+        if (dated[i].start > dated[i - 1].start) {
+          f.push({ level: 'info', text: `„${s.title}“ ist nicht absteigend nach Startdatum sortiert.`, target: s.id })
+          break
+        }
+      }
+    }
+    if (s.kind === 'skills' && !s.skills.some((k) => k.visible && k.name.trim()))
+      f.push({ level: 'info', text: `„${s.title}“ hat keine Einträge.`, target: s.id })
+  }
+
+  // language consistency: German headings in an English CV and vice versa
+  const de = /(erfahrung|bildung|fähigkeit|kenntnisse|sprachen|projekte|ehrenamt|interessen)/i
+  const en = /(experience|education|skills|languages|projects|volunteering|interests)/i
+  for (const s of doc.sections) {
+    if (!s.visible) continue
+    if (doc.lang === 'en' && de.test(s.title))
+      f.push({ level: 'warn', text: `Sprache ist Englisch, aber „${s.title}“ klingt deutsch.`, target: s.id })
+    if (doc.lang === 'de' && en.test(s.title) && !de.test(s.title))
+      f.push({ level: 'info', text: `Sprache ist Deutsch, aber „${s.title}“ ist englisch.`, target: s.id })
+  }
+  return f
+}
+
+const ICON = {
+  error: <AlertTriangle size={16} className="c-error" />,
+  warn: <AlertTriangle size={16} className="c-warn" />,
+  info: <Info size={16} className="c-info" />,
+}
+
+export function CheckTab({ doc, pages, open }: { doc: CVDoc; pages: number; open: (target: string) => void }) {
+  const findings = analyse(doc, pages)
+  const counts = { error: 0, warn: 0, info: 0 }
+  findings.forEach((x) => counts[x.level]++)
+  return (
+    <div className="panel-body">
+      <span className="eyebrow">Qualität</span>
+      <h2 className="panel-title">Prüfung</h2>
+      <div className="check-summary">
+        <span>
+          <b>{pages}</b> {pages === 1 ? 'Seite' : 'Seiten'}
+        </span>
+        <span className="c-error">
+          <b>{counts.error}</b> Fehler
+        </span>
+        <span className="c-warn">
+          <b>{counts.warn}</b> Warnungen
+        </span>
+        <span className="c-info">
+          <b>{counts.info}</b> Hinweise
+        </span>
+      </div>
+      {findings.length === 0 ? (
+        <div className="check-ok">
+          <CheckCircle2 size={20} /> Alles sieht gut aus.
+        </div>
+      ) : (
+        <ul className="findings">
+          {findings.map((x, i) => (
+            <li key={i}>
+              <button className="finding" onClick={() => open(x.target)}>
+                {ICON[x.level]}
+                <span className="pii">{x.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

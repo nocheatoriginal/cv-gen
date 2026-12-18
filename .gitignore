@@ -1,0 +1,17 @@
+# Abhängigkeiten & Build
+node_modules/
+dist/
+
+# Private Daten – niemals committen
+lebenslaeufe/
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.json.bak
+!public/**
+
+# System
+.DS_Store
+*.log
