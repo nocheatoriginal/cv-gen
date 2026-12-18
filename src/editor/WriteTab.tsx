@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import type { CVDoc, Column, ContactIcon, CustomField, Entry, Section, SectionPreset, SkillItem } from '../types'
-import { newEntry, newSection, newSkill, PRESET_INFO, TEMPLATES, uid } from '../defaults'
+import { newEntry, newSection, newSkill, PRESET_INFO, templateColumns, TEMPLATES, uid } from '../defaults'
 import { CONTACT_ICONS, SECTION_ICONS } from '../cv/icons'
 import { formatRange } from '../cv/format'
 import { PhotoDialog } from './PhotoDialog'
@@ -41,7 +41,7 @@ export function WriteTab({ doc, update, view, setView }: Props) {
 function SectionList({ doc, update, open }: { doc: CVDoc; update: Update; open: (id: string) => void }) {
   const [adding, setAdding] = useState(false)
   const twoCol = TEMPLATES.find((t) => t.id === doc.design.template)?.twoColumn
-  const columns: Column[] = !twoCol ? [] : doc.design.template === 'sidebar' ? ['side', 'main'] : ['main', 'side']
+  const columns: Column[] = templateColumns(doc.design.template)
   const dnd = useSortable((id, t) =>
     update((d) => {
       const group = twoCol ? (t.group as Column) : null

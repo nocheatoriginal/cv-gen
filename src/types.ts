@@ -88,7 +88,17 @@ export interface Basics {
   fields: CustomField[]
 }
 
-export type TemplateId = 'sidebar' | 'modern' | 'classic' | 'elegant' | 'compact' | 'timeline'
+export type TemplateId =
+  | 'sidebar'
+  | 'executive'
+  | 'modern'
+  | 'classic'
+  | 'elegant'
+  | 'compact'
+  | 'timeline'
+  | 'minimal'
+  | 'swiss'
+  | 'harvard'
 export type SkillStyle = 'dots' | 'bars' | 'text' | 'chips'
 export type HeadingStyle = 'underline' | 'bar' | 'plain' | 'boxed'
 export type DateFormat = 'MM/YYYY' | 'MM.YYYY' | 'MMM YYYY' | 'MMMM YYYY' | 'YYYY'

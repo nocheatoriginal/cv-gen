@@ -1,6 +1,6 @@
 # Lebenslauf-Generator (lokal)
 
-Lokaler Lebenslauf-Editor mit Live-Vorschau, 6 Vorlagen und PDF-Export. Nichts wird hochgeladen.
+Lokaler Lebenslauf-Editor mit Live-Vorschau, 10 Vorlagen und PDF-Export. Nichts wird hochgeladen.
 
 ![Editor mit Live-Vorschau](docs/screenshots/editor.png)
 
@@ -27,7 +27,7 @@ Der Ordner ist per `.gitignore` von git ausgeschlossen, genau wie PDFs und Bilde
 
 
 - **Schreiben:** Grunddaten inkl. Foto-Upload mit Zuschnitt (ohne Foto erscheint ein Platzhalter, den man entfernen kann), eigene Kontaktfelder (LinkedIn, GitHub, …), Abschnitte hinzufügen, umbenennen, ausblenden, per Drag & Drop sortieren, Haupt- oder Seitenspalte wählen. Beschreibungen: `- ` = Aufzählung, `**fett**`, `*kursiv*`, `[Text](url)`.
-- **Design:** Vorlagen Seitenleiste, Modern, Klassisch, Elegant, Kompakt, Zeitstrahl. Dazu Farben, 13 Schriften, Größen, Abstände, Überschriften-Stil, Skill-Darstellung (Punkte/Balken/Text/Chips), Fotoform und Datumsformat.
+- **Design:** Vorlagen Seitenleiste, Executive, Modern, Klassisch, Elegant, Kompakt, Zeitstrahl, Raster, Minimal (ATS-freundlich) und Harvard. Dazu Farben, 13 Schriften, Größen, Abstände, Überschriften-Stil, Skill-Darstellung (Punkte/Balken/Text/Chips), Fotoform und Datumsformat.
 - **Sprache:** DE/EN. „Überschriften übersetzen“ setzt alle Standard-Überschriften, jede ist zusätzlich frei editierbar. Über das Titel-Menü legst du per „Als englische Variante duplizieren“ eine zweite Version an.
 - **Prüfung:** Hinweise zu fehlenden Daten, Datumsfehlern, Sortierung, Länge und gemischter Sprache.
 - **Dateien:** Liste aller Varianten (z. B. DE/EN) zum Öffnen, Duplizieren, Löschen; PDF über den Druckdialog („Als PDF speichern“, ⌘P); JSON-Export/-Import.

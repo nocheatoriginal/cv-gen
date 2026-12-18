@@ -141,20 +141,22 @@ export function ProfileBlock({ doc }: { doc: CVDoc }) {
 }
 
 /** Full-width page header for the other templates. */
+const PHOTO_FIRST = new Set(['modern', 'compact', 'elegant'])
+const CENTERED = new Set(['elegant', 'harvard'])
+
 export function Header({ doc }: { doc: CVDoc }) {
   const b = doc.basics
   const t = doc.design.template
-  const center = t === 'elegant'
+  const first = PHOTO_FIRST.has(t)
   return (
     <header className="cv-header">
-      {!center && t !== 'classic' && t !== 'timeline' ? <Photo doc={doc} /> : null}
-      {center ? <Photo doc={doc} /> : null}
+      {first ? <Photo doc={doc} /> : null}
       <div className="cv-header-text">
         {b.name && <h1 className="cv-name">{b.name}</h1>}
         {b.title && <div className="cv-title">{b.title}</div>}
-        <Contacts doc={doc} layout={center ? 'center' : 'row'} />
+        <Contacts doc={doc} layout={CENTERED.has(t) ? 'center' : 'row'} />
       </div>
-      {t === 'classic' || t === 'timeline' ? <Photo doc={doc} /> : null}
+      {first ? null : <Photo doc={doc} />}
     </header>
   )
 }

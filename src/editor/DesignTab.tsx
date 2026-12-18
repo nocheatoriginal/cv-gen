@@ -1,6 +1,6 @@
 import { Languages } from 'lucide-react'
 import type { CVDoc, DateFormat, Design, HeadingStyle, Lang, PhotoShape, SkillStyle, TemplateId } from '../types'
-import { COLOR_PRESETS, DEFAULT_DESIGN, FONTS, TEMPLATE_DEFAULTS, TEMPLATES, translateHeadings } from '../defaults'
+import { COLOR_PRESETS, DEFAULT_DESIGN, FONTS, switchTemplate, TEMPLATE_DEFAULTS, TEMPLATES, translateHeadings } from '../defaults'
 import { formatDate } from '../cv/format'
 import { Field, Segmented, Slider, TextInput, Toggle } from './ui'
 
@@ -38,7 +38,7 @@ export function DesignTab({ doc, update }: { doc: CVDoc; update: Update }) {
             <button
               key={t.id}
               className={`tpl-card ${d.template === t.id ? 'on' : ''}`}
-              onClick={() => set({ template: t.id, ...TEMPLATE_DEFAULTS[t.id] })}
+              onClick={() => set(switchTemplate(d, t.id))}
               style={{ ['--t-accent' as string]: d.accent, ['--t-side' as string]: d.sidebarBg }}
             >
               <Thumb id={t.id} />

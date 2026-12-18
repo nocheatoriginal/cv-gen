@@ -33,14 +33,35 @@ export const PRESET_INFO: Record<
 
 export const PRESENT_LABEL: Record<Lang, string> = { de: 'Heute', en: 'Present' }
 
-export const TEMPLATES: { id: TemplateId; name: string; desc: string; twoColumn: boolean }[] = [
-  { id: 'sidebar', name: 'Seitenleiste', desc: 'Farbige Spalte mit Foto & Kontakt', twoColumn: true },
+export interface TemplateInfo {
+  id: TemplateId
+  name: string
+  desc: string
+  twoColumn: boolean
+  /** name, photo and contacts sit at the top of the (left) side column instead of a page header */
+  profileInSide?: boolean
+}
+
+export const TEMPLATES: TemplateInfo[] = [
+  { id: 'sidebar', name: 'Seitenleiste', desc: 'Farbige Spalte mit Foto & Kontakt', twoColumn: true, profileInSide: true },
+  { id: 'executive', name: 'Executive', desc: 'Durchgehend dunkle Seitenleiste', twoColumn: true, profileInSide: true },
   { id: 'modern', name: 'Modern', desc: 'Farbiger Kopf, zwei Spalten', twoColumn: true },
   { id: 'classic', name: 'Klassisch', desc: 'Einspaltig, zeitlos', twoColumn: false },
   { id: 'elegant', name: 'Elegant', desc: 'Serifen, zentrierter Kopf', twoColumn: false },
   { id: 'compact', name: 'Kompakt', desc: 'Viel Inhalt auf einer Seite', twoColumn: true },
   { id: 'timeline', name: 'Zeitstrahl', desc: 'Daten links, Inhalt rechts', twoColumn: false },
+  { id: 'swiss', name: 'Raster', desc: 'Überschriften in eigener Spalte', twoColumn: false },
+  { id: 'minimal', name: 'Minimal', desc: 'Schlicht, ATS-freundlich', twoColumn: false },
+  { id: 'harvard', name: 'Harvard', desc: 'Business-Standard mit Serifen', twoColumn: false },
 ]
+
+export const templateInfo = (id: TemplateId) => TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0]
+
+/** Column order for a template ([] = single column). */
+export function templateColumns(id: TemplateId): ('main' | 'side')[] {
+  const t = templateInfo(id)
+  return !t.twoColumn ? [] : t.profileInSide ? ['side', 'main'] : ['main', 'side']
+}
 
 export const FONTS: { id: string; label: string; family: string; serif?: boolean }[] = [
   { id: 'open-sans', label: 'Open Sans', family: "'Open Sans Variable', sans-serif" },
@@ -94,14 +115,47 @@ export const DEFAULT_DESIGN: Design = {
   highlightSummary: true,
 }
 
-/** Recommended design tweaks when switching templates (only layout-ish props). */
+/** Recommended design tweaks when switching templates. */
 export const TEMPLATE_DEFAULTS: Record<TemplateId, Partial<Design>> = {
-  sidebar: { headingStyle: 'underline', uppercaseHeadings: false, sideWidth: 34, photoShape: 'circle', skillStyle: 'dots' },
-  modern: { headingStyle: 'bar', uppercaseHeadings: true, sideWidth: 32, photoShape: 'circle', skillStyle: 'dots' },
-  classic: { headingStyle: 'underline', uppercaseHeadings: true, photoShape: 'rounded' },
-  elegant: { headingStyle: 'plain', uppercaseHeadings: true, photoShape: 'circle' },
-  compact: { headingStyle: 'boxed', uppercaseHeadings: true, sideWidth: 30, skillStyle: 'chips', photoShape: 'rounded' },
-  timeline: { headingStyle: 'underline', uppercaseHeadings: false, photoShape: 'rounded' },
+  sidebar: { headingStyle: 'underline', uppercaseHeadings: false, sideWidth: 34, photoShape: 'circle', skillStyle: 'dots', showIcons: true, highlightSummary: true },
+  executive: { headingStyle: 'underline', uppercaseHeadings: true, sideWidth: 33, photoShape: 'circle', skillStyle: 'bars', showIcons: true, highlightSummary: false },
+  modern: { headingStyle: 'bar', uppercaseHeadings: true, sideWidth: 32, photoShape: 'circle', skillStyle: 'dots', showIcons: true, highlightSummary: true },
+  classic: { headingStyle: 'underline', uppercaseHeadings: true, photoShape: 'rounded', showIcons: true, highlightSummary: true },
+  elegant: { headingStyle: 'plain', uppercaseHeadings: true, photoShape: 'circle', showIcons: true, highlightSummary: true },
+  compact: { headingStyle: 'boxed', uppercaseHeadings: true, sideWidth: 30, skillStyle: 'chips', photoShape: 'rounded', showIcons: true, highlightSummary: true },
+  timeline: { headingStyle: 'underline', uppercaseHeadings: false, photoShape: 'rounded', showIcons: true, highlightSummary: true },
+  swiss: { headingStyle: 'plain', uppercaseHeadings: false, photoShape: 'rounded', skillStyle: 'text', showIcons: true, highlightSummary: false },
+  minimal: { headingStyle: 'underline', uppercaseHeadings: true, photoShape: 'square', skillStyle: 'text', showIcons: false, highlightSummary: false },
+  harvard: {
+    headingStyle: 'underline',
+    uppercaseHeadings: true,
+    photoShape: 'square',
+    photoSize: 32,
+    skillStyle: 'text',
+    showIcons: false,
+    highlightSummary: false,
+    bodyFont: 'eb-garamond',
+    headingFont: 'eb-garamond',
+    fontSize: 10.5,
+  },
+}
+
+const TYPO_KEYS = ['bodyFont', 'headingFont', 'fontSize'] as const
+
+/**
+ * Design patch for switching templates. Fonts only follow the template when
+ * the user kept the previous template's fonts; own choices stay untouched.
+ */
+export function switchTemplate(d: Design, to: TemplateId): Partial<Design> {
+  const prev = TEMPLATE_DEFAULTS[d.template]
+  const next = TEMPLATE_DEFAULTS[to]
+  const patch: Partial<Design> = { ...next, template: to }
+  for (const k of TYPO_KEYS) {
+    const untouched = d[k] === (prev[k] ?? DEFAULT_DESIGN[k])
+    if (untouched) (patch as Record<string, unknown>)[k] = next[k] ?? DEFAULT_DESIGN[k]
+    else delete patch[k]
+  }
+  return patch
 }
 
 export function newEntry(p: Partial<Entry> = {}): Entry {

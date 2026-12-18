@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import type { CVDoc, Column } from '../types'
-import { fontFamily, TEMPLATES } from '../defaults'
+import { fontFamily, templateColumns, templateInfo } from '../defaults'
 import { BlockView, Header, sectionBlocks, type Block, type Ctx } from './blocks'
 import './cv.css'
 
@@ -22,10 +22,9 @@ function readableOn(hex: string): string {
 
 export function useCvStructure(doc: CVDoc) {
   return useMemo(() => {
-    const t = TEMPLATES.find((x) => x.id === doc.design.template) ?? TEMPLATES[0]
+    const t = templateInfo(doc.design.template)
     const singleColumn = !t.twoColumn
-    const columns: Column[] =
-      doc.design.template === 'sidebar' ? ['side', 'main'] : t.twoColumn ? ['main', 'side'] : ['main']
+    const columns: Column[] = singleColumn ? ['main'] : templateColumns(t.id)
     const base = { doc, singleColumn }
     const blocks: Record<Column, Block[]> = { main: [], side: [] }
     if (singleColumn) {
@@ -42,7 +41,7 @@ export function useCvStructure(doc: CVDoc) {
         'side',
       )
     }
-    const hasHeader = doc.design.template !== 'sidebar'
+    const hasHeader = !t.profileInSide
     if (!hasHeader) blocks.side.unshift({ key: 'profile', type: 'profile' })
     const byKey = new Map<string, Block>()
     for (const c of columns) for (const b of blocks[c]) byKey.set(b.key, b)
@@ -60,6 +59,8 @@ export function pageStyle(doc: CVDoc): { className: string; style: CSSProperties
     `sk-${d.skillStyle}`,
     d.highlightSummary ? 'hl-summary' : '',
     d.linkUnderline ? '' : 'no-ul',
+    d.showIcons ? '' : 'no-icons',
+    doc.basics.photoVisible ? 'has-photo' : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -76,6 +77,7 @@ export function pageStyle(doc: CVDoc): { className: string; style: CSSProperties
     '--sg': `${d.sectionGap}mm`,
     '--eg': `${d.entryGap}mm`,
     '--side-w': `${d.sideWidth}%`,
+    '--photo': `${d.photoSize}mm`,
   } as CSSProperties
   return { className, style }
 }
@@ -95,7 +97,7 @@ function Pages({ doc, pages, selected, onSelect, offset = 0 }: PagesProps) {
   return (
     <>
       {pages.map((p, i) => (
-        <div key={i} className={className} style={style}>
+        <div key={i} className={className} style={style} lang={doc.lang}>
           {i + offset === 0 && s.hasHeader && (
             <div
               className={`cv-header-wrap ${selected === 'basics' ? 'is-selected' : ''}`}

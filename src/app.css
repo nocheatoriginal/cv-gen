@@ -1251,6 +1251,81 @@ html.dark .popover {
   border-left: 1px solid #ddd;
   background: repeating-linear-gradient(transparent 0 8px, color-mix(in srgb, var(--t-accent) 25%, #fff) 8px 11px);
 }
+.thumb-executive .t-head {
+  display: none;
+}
+.thumb-executive .t-side {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 33%;
+  background:
+    radial-gradient(circle at 50% 11%, color-mix(in srgb, #fff 35%, var(--t-side)) 0 8%, transparent 8.5%),
+    var(--t-side);
+}
+.thumb-executive .t-main {
+  left: 40%;
+  right: 7%;
+  top: 8%;
+}
+.thumb-swiss .t-head {
+  left: 8%;
+  right: 8%;
+  top: 6%;
+  height: 12%;
+  border-bottom: 1px solid #ccc;
+  background: linear-gradient(#333, #333) 0 30% / 55% 4px no-repeat;
+}
+.thumb-swiss .t-side {
+  left: 8%;
+  width: 20%;
+  top: 25%;
+  bottom: 10%;
+  background: repeating-linear-gradient(var(--t-accent) 0 3px, transparent 3px 26px);
+  opacity: 0.8;
+}
+.thumb-swiss .t-main {
+  left: 34%;
+  right: 8%;
+  top: 25%;
+}
+.thumb-minimal .t-head {
+  left: 8%;
+  right: 8%;
+  top: 6%;
+  height: 10%;
+  background:
+    linear-gradient(#222, #222) 0 25% / 60% 5px no-repeat,
+    linear-gradient(var(--t-accent), var(--t-accent)) 0 75% / 35% 3px no-repeat;
+}
+.thumb-minimal .t-side,
+.thumb-harvard .t-side {
+  display: none;
+}
+.thumb-minimal .t-main,
+.thumb-harvard .t-main {
+  left: 8%;
+  right: 8%;
+  top: 22%;
+}
+.thumb-minimal .t-main b:nth-child(odd) {
+  background: #333;
+  border-bottom: 1px solid #ccc;
+}
+.thumb-harvard .t-head {
+  left: 8%;
+  right: 8%;
+  top: 6%;
+  height: 11%;
+  background:
+    linear-gradient(#222, #222) 50% 25% / 50% 5px no-repeat,
+    linear-gradient(#999, #999) 50% 70% / 75% 2px no-repeat;
+}
+.thumb-harvard .t-main b:nth-child(odd) {
+  width: 100%;
+  height: 2px;
+  background: var(--t-accent);
+}
 .thumb-compact .t-main {
   left: 6%;
   width: 58%;

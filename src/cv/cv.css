@@ -163,6 +163,24 @@
 .cv-contacts-center {
   justify-content: center;
 }
+/* Without icons, items in a left-aligned row get a middle dot in the gap.
+   The dot of the first item on every line falls outside the list and is clipped. */
+.no-icons .cv-contacts-row {
+  gap: 1mm 4.4mm;
+  overflow: hidden;
+}
+.no-icons .cv-contacts-row li {
+  position: relative;
+}
+.no-icons .cv-contacts-row li::before {
+  content: '·';
+  position: absolute;
+  left: -2.9mm;
+  opacity: 0.6;
+}
+.no-icons .cv-contacts-center {
+  gap: 1mm 5mm;
+}
 .cv-icon {
   flex: none;
 }
@@ -323,7 +341,10 @@
 }
 .hl-summary.tpl-classic .cv-col-main .cv-preset-summary.is-first,
 .hl-summary.tpl-elegant .cv-col-main .cv-preset-summary.is-first,
-.hl-summary.tpl-timeline .cv-col-main .cv-preset-summary.is-first {
+.hl-summary.tpl-timeline .cv-col-main .cv-preset-summary.is-first,
+.hl-summary.tpl-swiss .cv-col-main .cv-preset-summary.is-first,
+.hl-summary.tpl-minimal .cv-col-main .cv-preset-summary.is-first,
+.hl-summary.tpl-harvard .cv-col-main .cv-preset-summary.is-first {
   margin-top: 0;
   padding-top: 4mm;
 }
@@ -352,10 +373,12 @@
   padding-top: 8mm !important;
   padding-bottom: 7mm;
 }
-.tpl-sidebar .cv-block-profile + .cv-block {
+.tpl-sidebar .cv-block-profile + .cv-block,
+.tpl-executive .cv-block-profile + .cv-block {
   padding-top: var(--sg);
 }
-.tpl-sidebar .cv-profile .cv-photo {
+.tpl-sidebar .cv-profile .cv-photo,
+.tpl-executive .cv-profile .cv-photo {
   margin: 0 auto 5mm;
 }
 .tpl-sidebar .cv-profile .cv-name {
@@ -553,6 +576,226 @@
 .tpl-timeline .cv-kind-tags .cv-chips {
   /* align with the timeline body */
   margin-left: 0;
+}
+
+/* ================= Template: Executive ================= */
+/* full-height dark side column; everything in it uses the readable on-colour */
+.tpl-executive {
+  --main-pl: 8mm;
+}
+.tpl-executive .cv-col-side {
+  --muted: color-mix(in srgb, var(--on-side) 70%, transparent);
+  background: var(--side-bg);
+  color: var(--on-side);
+  padding: calc(var(--m) + 2mm) 7mm var(--m);
+}
+.tpl-executive .cv-col-main {
+  padding-top: calc(var(--m) + 2mm);
+}
+.tpl-executive .cv-profile .cv-photo {
+  margin-bottom: 6mm;
+  box-shadow: 0 0 0 1mm color-mix(in srgb, var(--on-side) 22%, transparent);
+}
+.tpl-executive .cv-profile .cv-name {
+  font-size: 2.15em;
+}
+.tpl-executive .cv-profile .cv-title {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.88em;
+  opacity: 0.8;
+  margin-top: 1.8mm;
+}
+.tpl-executive .cv-profile .cv-contacts {
+  margin-top: 5mm;
+  padding-top: 4mm;
+  border-top: 0.2mm solid color-mix(in srgb, var(--on-side) 30%, transparent);
+}
+.tpl-executive .cv-col-side .cv-h2 {
+  color: var(--on-side);
+  border-color: color-mix(in srgb, var(--on-side) 35%, transparent);
+}
+.tpl-executive .cv-col-side .cv-rich li::marker {
+  color: var(--on-side);
+}
+.tpl-executive .cv-col-side .cv-dots span {
+  border-color: var(--on-side);
+}
+.tpl-executive .cv-col-side .cv-dots span.on,
+.tpl-executive .cv-col-side .cv-bar > div {
+  background: var(--on-side);
+}
+.tpl-executive .cv-col-side .cv-bar {
+  background: color-mix(in srgb, var(--on-side) 22%, transparent);
+}
+.tpl-executive .cv-col-side .cv-chip {
+  background: color-mix(in srgb, var(--on-side) 15%, transparent);
+  color: var(--on-side);
+}
+.tpl-executive .cv-col-side .cv-skill-grid .cv-skill-text {
+  border-color: color-mix(in srgb, var(--on-side) 30%, transparent);
+}
+
+/* ================= Template: Raster (swiss) ================= */
+/* section headings sit in their own left column */
+.tpl-swiss {
+  --gut: 40mm;
+}
+.tpl-swiss .cv-header {
+  margin: 0 var(--m);
+  padding: var(--m) 0 6mm;
+  display: flex;
+  align-items: center;
+  gap: 8mm;
+  border-bottom: 0.25mm solid #dcdde3;
+}
+.tpl-swiss .cv-header-text {
+  flex: 1;
+  min-width: 0;
+}
+.tpl-swiss .cv-name {
+  font-size: 2.75em;
+  letter-spacing: -0.015em;
+}
+.tpl-swiss .cv-title {
+  color: var(--accent);
+  font-weight: 600;
+}
+.tpl-swiss .cv-header .cv-icon {
+  color: var(--accent);
+}
+.tpl-swiss .cv-col-main {
+  padding-top: 6mm;
+}
+.tpl-swiss .cv-col-main .cv-block {
+  padding-left: var(--gut);
+}
+.tpl-swiss .cv-col-main .cv-h2 {
+  float: left;
+  width: calc(var(--gut) - 5mm);
+  margin: 0 0 0 calc(-1 * var(--gut));
+  font-size: 1.15em;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.tpl-swiss.hs-upper .cv-col-main .cv-h2 {
+  font-size: 0.95em;
+  letter-spacing: 0.06em;
+}
+.tpl-swiss .cv-col-main .cv-block-start:not(.is-first)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--sg) * 0.5);
+  border-top: 0.2mm solid #e3e4e8;
+}
+.tpl-swiss.hl-summary .cv-col-main .cv-preset-summary {
+  padding-left: calc(var(--main-pl) + var(--gut));
+}
+
+/* ================= Template: Minimal ================= */
+/* no colour areas, no icons: reads well for people and applicant tracking systems */
+.tpl-minimal .cv-header {
+  margin: 0 var(--m);
+  padding: var(--m) 0 3mm;
+  display: flex;
+  align-items: flex-start;
+  gap: 8mm;
+}
+.tpl-minimal .cv-header-text {
+  flex: 1;
+  min-width: 0;
+}
+.tpl-minimal .cv-name {
+  font-size: 2.55em;
+  letter-spacing: -0.01em;
+  color: #111;
+}
+.tpl-minimal .cv-title {
+  color: var(--accent);
+  font-weight: 600;
+}
+.tpl-minimal .cv-header .cv-contacts {
+  color: var(--muted);
+  margin-top: 2.5mm;
+}
+.tpl-minimal .cv-col-main {
+  padding-top: 3mm;
+}
+.tpl-minimal .cv-h2 {
+  font-size: 0.98em;
+  letter-spacing: 0.14em;
+  color: #111;
+  border-bottom-color: #d2d3d9;
+}
+.tpl-minimal.hs-bar .cv-h2 {
+  border-left-color: #111;
+}
+.tpl-minimal .cv-rich li::marker {
+  color: #111;
+}
+.tpl-minimal .cv-chip {
+  background: none;
+  border: 0.2mm solid #c9cad1;
+  color: inherit;
+}
+
+/* ================= Template: Harvard ================= */
+/* US/business standard: centred header, serif, ruled headings */
+.tpl-harvard .cv-header {
+  margin: 0 var(--m);
+  padding: var(--m) 0 2mm;
+  text-align: center;
+}
+.tpl-harvard.has-photo .cv-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6mm;
+}
+.tpl-harvard .cv-name {
+  font-size: 2.6em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.tpl-harvard .cv-title {
+  font-style: italic;
+  margin-top: 0.6mm;
+}
+.tpl-harvard .cv-contacts {
+  margin-top: 2mm;
+}
+.tpl-harvard .cv-col-main {
+  padding-top: 4mm;
+}
+.tpl-harvard .cv-h2 {
+  font-size: 1.08em;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.4em;
+}
+.tpl-harvard .cv-entry-title {
+  font-weight: 600;
+}
+.tpl-harvard .cv-entry-row .cv-entry-sub {
+  font-style: italic;
+}
+.tpl-harvard .cv-rich li::marker {
+  color: currentColor;
+}
+.tpl-harvard .cv-chips {
+  gap: 0.6mm 2mm;
+}
+.tpl-harvard .cv-chip {
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-weight: 400;
+}
+.tpl-harvard .cv-chip + .cv-chip::before {
+  content: '·';
+  margin-right: 2mm;
+  opacity: 0.6;
 }
 
 /* ================= Preview chrome (screen only) ================= */
