@@ -1879,3 +1879,125 @@ code {
 .btn.full + .btn.full {
   margin-top: 0.5rem;
 }
+
+/* =============== ATS score =============== */
+.ats-card {
+  --tone: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.ats-card.tone-ok {
+  --tone: var(--ok);
+}
+.ats-card.tone-warn {
+  --tone: var(--warn);
+}
+.ats-card.tone-bad {
+  --tone: var(--err);
+}
+.ats-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.ats-head p {
+  margin: 0.2rem 0 0;
+}
+.ats-ring {
+  --p: 0;
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  align-items: baseline;
+  background:
+    radial-gradient(closest-side, var(--bg-elevated) 80%, transparent 81%),
+    conic-gradient(var(--tone) calc(var(--p) * 1%), var(--border) 0);
+}
+.ats-ring b {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--tone);
+}
+.ats-ring small {
+  font-size: 12px;
+  color: var(--fg-3);
+}
+.ats-grade {
+  display: block;
+  font-size: 15px;
+  color: var(--tone);
+}
+.ats-criteria {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.ats-crit {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.ats-crit:not(:disabled):hover {
+  background: var(--accent-soft);
+}
+.ats-crit:disabled {
+  cursor: default;
+}
+.ats-crit svg {
+  flex: none;
+  margin-top: 2px;
+}
+.ats-crit.full svg {
+  color: var(--ok);
+}
+.ats-crit.part svg {
+  color: var(--warn);
+}
+.ats-crit.none svg {
+  color: var(--err);
+}
+.ats-crit-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.ats-crit-text small {
+  color: var(--fg-2);
+  line-height: 1.4;
+}
+.ats-pts {
+  flex: none;
+  font-size: 12px;
+  color: var(--fg-3);
+}
+.check-sub {
+  margin: 0.4rem 0 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg-3);
+}

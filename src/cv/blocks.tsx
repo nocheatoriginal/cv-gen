@@ -256,23 +256,37 @@ function EntryView({ e, ctx }: { e: Entry; ctx: Ctx }) {
   }
 
   if (d.template === 'ats') {
-    // Harvard rows: organisation + place, role + dates. Each right-hand part is
-    // a single line, so text extraction keeps every field with its entry.
+    // One compact row: "Organisation · Role · Place" on the left (wraps if
+    // needed), dates or the link on the right as a single line. Text
+    // extraction keeps every field with its entry, in reading order.
+    const parts = [
+      e.title && <span key="t" className="cv-entry-title">{e.title}</span>,
+      e.subtitle && <span key="s" className="cv-entry-sub">{e.subtitle}</span>,
+      e.location && <span key="l" className="cv-entry-loc">{e.location}</span>,
+    ].filter(Boolean)
+    const aside = dates ? (
+      <span className="cv-entry-date">{dates}</span>
+    ) : e.url.trim() ? (
+      <a className="cv-entry-date cv-entry-url" href={hrefFor(e.url)}>
+        {prettyUrl(e.url)}
+      </a>
+    ) : null
     return (
       <div className="cv-entry cv-entry-ats">
-        {(e.title || e.location) && (
+        {(parts.length > 0 || aside) && (
           <div className="cv-entry-row">
-            <span className="cv-entry-title">{e.title}</span>
-            {e.location && <span className="cv-entry-loc">{e.location}</span>}
+            <span className="cv-entry-head">
+              {parts.map((p, i) => (
+                <span key={i}>
+                  {i > 0 && <span className="cv-sep"> · </span>}
+                  {p}
+                </span>
+              ))}
+            </span>
+            {aside}
           </div>
         )}
-        {(e.subtitle || dates) && (
-          <div className="cv-entry-row">
-            <span className="cv-entry-sub">{e.subtitle}</span>
-            {dates && <span className="cv-entry-date">{dates}</span>}
-          </div>
-        )}
-        {link}
+        {dates && link}
         {desc}
       </div>
     )

@@ -1,4 +1,5 @@
-import { AlertTriangle, CheckCircle2, Info } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import { AlertTriangle, CheckCircle2, CircleDot, Info, XCircle } from 'lucide-react'
 import type { CVDoc, Lang, SectionPreset } from '../types'
 import { FONTS, templateInfo } from '../defaults'
 
@@ -17,6 +18,127 @@ const ATS_HEADINGS: Partial<Record<SectionPreset, Record<Lang, string[]>>> = {
   },
   languages: { de: ['Sprachen', 'Sprachkenntnisse'], en: ['Languages'] },
   certificates: { de: ['Zertifikate', 'Weiterbildungen', 'Weiterbildung'], en: ['Certifications', 'Certificates'] },
+}
+
+interface Criterion {
+  label: string
+  points: number
+  max: number
+  /** what to do when points are missing */
+  hint: string
+  target: string
+}
+
+const ratio = (ok: number, all: number) => (all ? ok / all : 1)
+
+/**
+ * How reliably an applicant tracking system can read the CV, 0–100. Weighted
+ * like the common parser pitfalls: layout and real text first, then content.
+ */
+export function atsScore(doc: CVDoc, pages: number): { score: number; criteria: Criterion[] } {
+  const d = doc.design
+  const b = doc.basics
+  const t = templateInfo(d.template)
+  const ats = d.template === 'ats'
+  const vis = doc.sections.filter((s) => s.visible)
+  const c: Criterion[] = []
+
+  c.push({
+    label: 'Einspaltiges Layout',
+    points: ats ? 20 : t.twoColumn ? 5 : ['timeline', 'swiss'].includes(d.template) ? 12 : 16,
+    max: 20,
+    hint: t.twoColumn
+      ? 'Spalten werden oft quer gelesen und Inhalte vermischt. Wähle „ATS Harvard“.'
+      : 'Einspaltig ist gut. „ATS Harvard“ hält zusätzlich jede Zeile in fester Lesereihenfolge.',
+    target: 'list',
+  })
+
+  const plainText = (ats || !d.showIcons ? 5 : 0) + (ats || d.skillStyle === 'text' || d.skillStyle === 'chips' ? 5 : 0)
+  c.push({
+    label: 'Nur echter Text (keine Icons, Punkte, Balken)',
+    points: plainText,
+    max: 10,
+    hint: 'Icons und Punkte-Skalen sind für ein ATS unsichtbar. Schalte Icons aus und zeige Kenntnisse als Text.',
+    target: 'list',
+  })
+
+  const fonts = [d.bodyFont, d.headingFont].filter((id) => FONTS.find((x) => x.id === id)?.static).length
+  c.push({
+    label: 'PDF-Schriften maschinenlesbar',
+    points: fonts * 5,
+    max: 10,
+    hint: 'Variable Schriften landen als Type 3 im PDF. Sicher sind Source Sans 3, EB Garamond und Lato.',
+    target: 'list',
+  })
+
+  const named = vis.filter((s) => ATS_HEADINGS[s.preset])
+  const stdOk = named.filter((s) =>
+    ATS_HEADINGS[s.preset]![doc.lang].some((h) => h.toLowerCase() === s.title.trim().toLowerCase()),
+  )
+  const badHeading = named.find((s) => !stdOk.includes(s))
+  c.push({
+    label: 'Standard-Überschriften',
+    points: Math.round(15 * ratio(stdOk.length, named.length)),
+    max: 15,
+    hint: badHeading
+      ? `„${badHeading.title}“ wird evtl. keinem Bereich zugeordnet. Nutze z. B. „${ATS_HEADINGS[badHeading.preset]![doc.lang][0]}“.`
+      : '',
+    target: badHeading?.id ?? 'list',
+  })
+
+  const contact = (b.name.trim() ? 3 : 0) + (b.email.trim() ? 3 : 0) + (b.phone.trim() ? 2 : 0) + (b.location.trim() ? 2 : 0)
+  c.push({
+    label: 'Kontaktdaten vollständig',
+    points: contact,
+    max: 10,
+    hint: 'Name, E-Mail, Telefon und Wohnort gehören in den Kopf.',
+    target: 'basics',
+  })
+
+  const core = vis.filter((s) => s.kind === 'entries' && (s.preset === 'experience' || s.preset === 'education'))
+  const entries = core.flatMap((s) => s.entries.filter((e) => e.visible))
+  const complete = entries.filter((e) => e.title.trim() && e.subtitle.trim() && e.start.trim())
+  const gap = core.find((s) => s.entries.some((e) => e.visible && !complete.includes(e)))
+  c.push({
+    label: 'Einträge mit Arbeitgeber/Schule, Position/Abschluss und Datum',
+    points: Math.round(15 * ratio(complete.length, entries.length)),
+    max: 15,
+    hint: 'Ein ATS ordnet nur vollständige Einträge zu. Ergänze die fehlenden Felder.',
+    target: gap?.id ?? 'list',
+  })
+
+  const has = (p: string) => vis.some((s) => s.preset === p)
+  const skills = vis
+    .filter((s) => s.kind === 'skills' && s.preset !== 'languages')
+    .reduce((n, s) => n + s.skills.filter((k) => k.visible && k.name.trim()).length, 0)
+  c.push({
+    label: 'Kernabschnitte und Schlüsselwörter',
+    points: (has('experience') ? 4 : 0) + (has('education') ? 3 : 0) + (skills >= 6 ? 3 : skills >= 3 ? 2 : 0),
+    max: 10,
+    hint: 'Berufserfahrung, Ausbildung und mindestens sechs Kenntnisse liefern die Suchbegriffe, nach denen gefiltert wird.',
+    target: 'list',
+  })
+
+  const summary = vis.find((s) => s.preset === 'summary' && s.kind === 'text')
+  const len = summary?.text.trim().length ?? 0
+  c.push({
+    label: 'Kurzprofil',
+    points: len >= 150 && len <= 900 ? 5 : len ? 3 : 0,
+    max: 5,
+    hint: len ? 'Ideal sind 2–4 Sätze (150–900 Zeichen) mit deinen wichtigsten Stichwörtern.' : 'Ein Profil mit 2–4 Sätzen und Stichwörtern wird oft zuerst ausgewertet.',
+    target: summary?.id ?? 'list',
+  })
+
+  c.push({
+    label: 'Länge 1–2 Seiten',
+    points: pages <= 2 ? 5 : 0,
+    max: 5,
+    hint: 'Kürze auf höchstens zwei Seiten.',
+    target: 'list',
+  })
+
+  const score = Math.round(c.reduce((n, x) => n + x.points, 0))
+  return { score, criteria: c }
 }
 
 /** Extra checks for the ATS template: what parsers stumble over. */
@@ -60,7 +182,7 @@ function atsFindings(doc: CVDoc): Finding[] {
   if (doc.basics.photo && doc.basics.photoVisible)
     f.push({
       level: 'info',
-      text: 'ATS ignorieren das Foto. In Deutschland ist es üblich, für internationale Stellen lass es besser weg.',
+      text: 'Ein ATS liest das Foto nicht aus. In Deutschland ist es üblich, für internationale Stellen lässt du es besser weg.',
       target: 'basics',
     })
   return f
@@ -162,6 +284,46 @@ const ICON = {
   info: <Info size={16} className="c-info" />,
 }
 
+function AtsCard({ doc, pages, open }: { doc: CVDoc; pages: number; open: (target: string) => void }) {
+  const { score, criteria } = atsScore(doc, pages)
+  const grade = score >= 90 ? 'Sehr gut lesbar' : score >= 75 ? 'Gut lesbar' : score >= 55 ? 'Mit Lücken lesbar' : 'Schwer lesbar'
+  const tone = score >= 90 ? 'ok' : score >= 75 ? 'good' : score >= 55 ? 'warn' : 'bad'
+  return (
+    <section className={`ats-card tone-${tone}`}>
+      <div className="ats-head">
+        <div className="ats-ring" style={{ '--p': score } as CSSProperties} role="img" aria-label={`ATS-Score ${score} Prozent`}>
+          <b>{score}</b>
+          <small>%</small>
+        </div>
+        <div>
+          <span className="eyebrow">ATS-Score</span>
+          <strong className="ats-grade">{grade}</strong>
+          <p className="muted small">So zuverlässig können Bewerbungsportale (Applicant Tracking Systems) deinen Lebenslauf auslesen. Bewertet werden Format und Struktur, nicht die Passung zur Stelle.</p>
+        </div>
+      </div>
+      <ul className="ats-criteria">
+        {criteria.map((c) => {
+          const state = c.points >= c.max ? 'full' : c.points > 0 ? 'part' : 'none'
+          return (
+            <li key={c.label}>
+              <button className={`ats-crit ${state}`} onClick={() => open(c.target)} disabled={state === 'full'}>
+                {state === 'full' ? <CheckCircle2 size={15} /> : state === 'part' ? <CircleDot size={15} /> : <XCircle size={15} />}
+                <span className="ats-crit-text">
+                  <span className="pii">{c.label}</span>
+                  {state !== 'full' && c.hint && <small className="pii">{c.hint}</small>}
+                </span>
+                <span className="ats-pts mono">
+                  {c.points}/{c.max}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 export function CheckTab({ doc, pages, open }: { doc: CVDoc; pages: number; open: (target: string) => void }) {
   const findings = analyse(doc, pages)
   const counts = { error: 0, warn: 0, info: 0 }
@@ -184,6 +346,8 @@ export function CheckTab({ doc, pages, open }: { doc: CVDoc; pages: number; open
           <b>{counts.info}</b> Hinweise
         </span>
       </div>
+      <AtsCard doc={doc} pages={pages} open={open} />
+      {findings.length > 0 && <h3 className="check-sub">Hinweise</h3>}
       {findings.length === 0 ? (
         <div className="check-ok">
           <CheckCircle2 size={20} /> Alles sieht gut aus.

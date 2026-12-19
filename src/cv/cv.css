@@ -956,24 +956,66 @@
   font-style: italic;
   font-weight: 600;
 }
-.tpl-ats .cv-entry-ats .cv-entry-loc,
+.tpl-ats .cv-entry-ats .cv-entry-head {
+  min-width: 0;
+}
+.tpl-ats .cv-entry-ats .cv-entry-sub {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  text-align: left;
+}
+.tpl-ats .cv-entry-ats .cv-entry-loc {
+  color: var(--muted);
+}
 .tpl-ats .cv-entry-ats .cv-entry-date {
   flex: none;
   white-space: nowrap;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  margin-top: 0;
 }
-.tpl-ats .cv-entry-ats .cv-entry-row + .cv-entry-row {
-  margin-top: 0.1mm;
+.tpl-ats .cv-entry-ats .cv-sep {
+  color: color-mix(in srgb, var(--accent) 45%, #fff);
 }
-.tpl-ats .cv-entry-ats .cv-entry-sub {
-  color: #2c2e34;
+.tpl-ats .cv-rich ul {
+  margin-top: 0.12em;
+}
+.tpl-ats .cv-rich li {
+  margin-top: 0.04em;
+}
+.tpl-ats .cv-rich li::marker {
+  color: var(--accent);
 }
 .tpl-ats .cv-ats-line {
   margin: 0;
 }
 .tpl-ats .cv-ats-line .cv-skill-name {
   font-weight: 600;
+}
+/* compact header: the photo never makes it taller than the text block */
+.tpl-ats .cv-header .cv-photo {
+  max-width: 26mm;
+  max-height: 26mm;
+}
+.tpl-ats .cv-header {
+  padding-bottom: 2.2mm;
+}
+.tpl-ats .cv-h2 {
+  margin-bottom: 0.35em;
+}
+/* compact signature: place/date and line side by side, low pad */
+.tpl-ats .cv-signature {
+  margin-top: 1mm;
+}
+.tpl-ats .cv-sig-pad {
+  height: 11mm;
+}
+.tpl-ats .cv-sig-img {
+  max-height: 12mm;
+}
+.tpl-ats .cv-sig-sign {
+  width: 54mm;
 }
 
 /* ================= Preview chrome (screen only) ================= */
