@@ -257,7 +257,12 @@ function Editor({ api }: { api: DocsApi }) {
                   printPdf(doc)
                 }}
               >
-                <Download size={15} /> PDF (Drucken → Als PDF speichern)
+                <Download size={16} />
+                <span className="menu-text">
+                  PDF drucken
+                  <small>Druckdialog → „Als PDF speichern“</small>
+                </span>
+                <kbd className="menu-kbd">⌘P</kbd>
               </button>
               <button
                 className="menu-item"
@@ -266,7 +271,11 @@ function Editor({ api }: { api: DocsApi }) {
                   setBundle(true)
                 }}
               >
-                <Layers size={15} /> Varianten zu einem PDF kombinieren …
+                <Layers size={16} />
+                <span className="menu-text">
+                  Kombiniertes PDF drucken …
+                  <small>Mehrere Varianten in einer Datei</small>
+                </span>
               </button>
               <button
                 className="menu-item"
@@ -275,7 +284,11 @@ function Editor({ api }: { api: DocsApi }) {
                   downloadJson(doc)
                 }}
               >
-                <FileText size={15} /> JSON-Backup
+                <FileText size={16} />
+                <span className="menu-text">
+                  JSON-Backup
+                  <small>Daten dieser Variante sichern</small>
+                </span>
               </button>
             </Popover>
           </div>

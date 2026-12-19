@@ -121,7 +121,7 @@ export function FilesTab({ api, onAdd, onBundle }: { api: DocsApi; onAdd: (d: CV
           <Printer size={16} /> PDF herunterladen
         </button>
         <button className="btn full" onClick={onBundle} disabled={api.docs.length < 2} title="z. B. Deutsch und Englisch in einem PDF">
-          <Layers size={16} /> Varianten kombinieren …
+          <Layers size={16} /> Kombiniertes PDF drucken …
         </button>
       </section>
 
