@@ -162,7 +162,7 @@ export function ProfileBlock({ doc }: { doc: CVDoc }) {
 
 /** Full-width page header for the other templates. */
 const PHOTO_FIRST = new Set(['modern', 'moderntl', 'compact', 'elegant'])
-const CENTERED = new Set(['elegant', 'harvard', 'ats'])
+const CENTERED = new Set(['elegant', 'harvard'])
 
 export function Header({ doc }: { doc: CVDoc }) {
   const b = doc.basics

@@ -904,6 +904,7 @@
 .tpl-ats .cv-header {
   padding: var(--m) 0 2.6mm;
   border-bottom: 0.5mm solid var(--accent);
+  text-align: left; /* flush with headings and entries below */
 }
 .tpl-ats.has-photo .cv-header {
   gap: 5mm;
@@ -925,7 +926,7 @@
 }
 .tpl-ats .cv-contacts-ats {
   margin: 1.6mm 0 0;
-  text-align: center;
+  text-align: left;
   color: #3c3e45;
 }
 .tpl-ats .cv-ci {
