@@ -163,6 +163,14 @@ function atsFindings(doc: CVDoc): Finding[] {
         text: `ATS: „${s.title}“ wird evtl. nicht erkannt. Standard-Überschriften wie „${std.slice(0, 2).join('“ oder „')}“ sind sicherer.`,
         target: s.id,
       })
+    if (s.kind === 'entries')
+      for (const e of s.entries)
+        if (e.visible && e.location.includes(','))
+          f.push({
+            level: 'info',
+            text: `ATS: Der Ort von „${e.title || 'Eintrag'}“ enthält ein Komma. Da Arbeitgeber, Position und Ort durch Kommas getrennt werden, besser nur „PLZ Stadt“ angeben, ein Land in Klammern, z. B. „11700 Penang (Malaysia)“.`,
+            target: s.id,
+          })
     if (s.kind === 'entries' && ['experience', 'education'].includes(s.preset))
       for (const e of s.entries)
         if (e.visible && (!e.title.trim() || !e.subtitle.trim()))

@@ -256,7 +256,7 @@ function EntryView({ e, ctx }: { e: Entry; ctx: Ctx }) {
   }
 
   if (d.template === 'ats') {
-    // One compact row: "Organisation · Role · Place" on the left (wraps if
+    // One compact row: "Organisation, Role, Place" on the left (wraps if
     // needed), dates or the link on the right as a single line. Text
     // extraction keeps every field with its entry, in reading order.
     const parts = [
@@ -278,7 +278,7 @@ function EntryView({ e, ctx }: { e: Entry; ctx: Ctx }) {
             <span className="cv-entry-head">
               {parts.map((p, i) => (
                 <span key={i}>
-                  {i > 0 && <span className="cv-sep"> | </span>}
+                  {i > 0 && ', '}
                   {p}
                 </span>
               ))}

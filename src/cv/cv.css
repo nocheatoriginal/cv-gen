@@ -976,9 +976,6 @@
   font-variant-numeric: tabular-nums;
   margin-top: 0;
 }
-.tpl-ats .cv-entry-ats .cv-sep {
-  color: color-mix(in srgb, var(--accent) 45%, #fff);
-}
 .tpl-ats .cv-rich ul {
   margin-top: 0.12em;
 }
