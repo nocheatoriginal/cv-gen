@@ -257,14 +257,9 @@ function EntryView({ e, ctx }: { e: Entry; ctx: Ctx }) {
   }
 
   if (d.template === 'ats') {
-    // One compact row: "Organisation, Role, Place" on the left (wraps if
-    // needed), dates or the link on the right as a single line. Text
-    // extraction keeps every field with its entry, in reading order.
-    const parts = [
-      e.title && <span key="t" className="cv-entry-title">{e.title}</span>,
-      e.subtitle && <span key="s" className="cv-entry-sub">{e.subtitle}</span>,
-      e.location && <span key="l" className="cv-entry-loc">{e.location}</span>,
-    ].filter(Boolean)
+    // Row 1: "Organisation, Place" left, dates (or the link) right as a single
+    // line. Row 2: the role. Text extraction keeps every field with its
+    // entry, in reading order.
     const aside = dates ? (
       <span className="cv-entry-date">{dates}</span>
     ) : e.url.trim() ? (
@@ -274,19 +269,17 @@ function EntryView({ e, ctx }: { e: Entry; ctx: Ctx }) {
     ) : null
     return (
       <div className="cv-entry cv-entry-ats">
-        {(parts.length > 0 || aside) && (
+        {(e.title || e.location || aside) && (
           <div className="cv-entry-row">
             <span className="cv-entry-head">
-              {parts.map((p, i) => (
-                <span key={i}>
-                  {i > 0 && ', '}
-                  {p}
-                </span>
-              ))}
+              {e.title && <span className="cv-entry-title">{e.title}</span>}
+              {e.title && e.location && ', '}
+              {e.location && <span className="cv-entry-loc">{e.location}</span>}
             </span>
             {aside}
           </div>
         )}
+        {e.subtitle && <div className="cv-entry-sub">{e.subtitle}</div>}
         {dates && link}
         {desc}
       </div>
