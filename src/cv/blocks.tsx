@@ -92,12 +92,13 @@ export function Contacts({ doc, layout }: { doc: CVDoc; layout: 'list' | 'row' |
   if (!items.length) return null
   const showIcons = doc.design.showIcons
   if (doc.design.template === 'ats')
-    // one line of plain text with real separators, so parsers keep the fields apart
+    // one line of plain text; the gaps are real whitespace characters (em
+    // spaces), so the fields stay apart in the extracted PDF text as well
     return (
       <p className="cv-contacts cv-contacts-ats">
         {items.map((c, i) => (
           <span key={c.key}>
-            {i > 0 && <span className="cv-sep"> | </span>}
+            {i > 0 && <span className="cv-gap">{'\u2003\u2002'}</span>}
             <span className="cv-ci">
               {c.label ? `${c.label}: ` : ''}
               {c.href ? <a href={c.href}>{c.text}</a> : c.text}

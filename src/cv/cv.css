@@ -932,9 +932,7 @@
 .tpl-ats .cv-ci {
   white-space: nowrap;
 }
-.tpl-ats .cv-sep {
-  color: color-mix(in srgb, var(--accent) 55%, #fff);
-}
+
 .tpl-ats .cv-col-main {
   padding-top: 3.4mm;
 }
