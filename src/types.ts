@@ -110,6 +110,7 @@ export type TemplateId =
   | 'minimal'
   | 'swiss'
   | 'harvard'
+  | 'ats'
 export type SkillStyle = 'dots' | 'bars' | 'text' | 'chips'
 export type HeadingStyle = 'underline' | 'bar' | 'plain' | 'boxed'
 export type DateFormat = 'MM/YYYY' | 'MM.YYYY' | 'MMM YYYY' | 'MMMM YYYY' | 'YYYY'

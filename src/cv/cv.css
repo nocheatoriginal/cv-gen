@@ -888,6 +888,94 @@
   opacity: 0.6;
 }
 
+/* ================= Template: ATS Harvard ================= */
+/* Harvard structure, built to survive applicant tracking systems:
+   one column, plain text everywhere, no ligatures or hyphenation (both
+   break keyword matching when the PDF text is extracted). */
+.tpl-ats {
+  color: #1d1e22;
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'clig' 0;
+  hyphens: manual;
+}
+.tpl-ats * {
+  hyphens: manual;
+}
+.tpl-ats .cv-header {
+  padding: var(--m) 0 2.6mm;
+  border-bottom: 0.5mm solid var(--accent);
+}
+.tpl-ats.has-photo .cv-header {
+  gap: 5mm;
+}
+.tpl-ats .cv-name {
+  font-family: var(--head-font);
+  font-size: 2.5em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  color: #15161a;
+}
+.tpl-ats .cv-title {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: 0.8mm;
+  letter-spacing: 0.02em;
+}
+.tpl-ats .cv-contacts-ats {
+  margin: 1.6mm 0 0;
+  text-align: center;
+  color: #3c3e45;
+}
+.tpl-ats .cv-ci {
+  white-space: nowrap;
+}
+.tpl-ats .cv-sep {
+  color: color-mix(in srgb, var(--accent) 55%, #fff);
+}
+.tpl-ats .cv-col-main {
+  padding-top: 3.4mm;
+}
+.tpl-ats .cv-h2 {
+  font-family: var(--head-font);
+  font-size: 1.12em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin-bottom: 0.45em;
+}
+.tpl-ats.hs-underline .cv-h2 {
+  border-bottom: 0.25mm solid color-mix(in srgb, var(--accent) 45%, #fff);
+}
+.tpl-ats .cv-entry-title {
+  font-weight: 700;
+  color: #15161a;
+}
+.tpl-ats .cv-entry-row .cv-entry-sub {
+  font-style: italic;
+  font-weight: 600;
+}
+.tpl-ats .cv-entry-ats .cv-entry-loc,
+.tpl-ats .cv-entry-ats .cv-entry-date {
+  flex: none;
+  white-space: nowrap;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tpl-ats .cv-entry-ats .cv-entry-row + .cv-entry-row {
+  margin-top: 0.1mm;
+}
+.tpl-ats .cv-entry-ats .cv-entry-sub {
+  color: #2c2e34;
+}
+.tpl-ats .cv-ats-line {
+  margin: 0;
+}
+.tpl-ats .cv-ats-line .cv-skill-name {
+  font-weight: 600;
+}
+
 /* ================= Preview chrome (screen only) ================= */
 .cv-pages {
   display: flex;

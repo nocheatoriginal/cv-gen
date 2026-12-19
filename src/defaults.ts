@@ -78,6 +78,7 @@ export const TEMPLATES: TemplateInfo[] = [
   { id: 'swiss', name: 'Raster', desc: 'Überschriften in eigener Spalte', twoColumn: false },
   { id: 'minimal', name: 'Minimal', desc: 'Schlicht, ATS-freundlich', twoColumn: false },
   { id: 'harvard', name: 'Harvard', desc: 'Business-Standard mit Serifen', twoColumn: false },
+  { id: 'ats', name: 'ATS Harvard', desc: 'Kompakt, einspaltig, maschinenlesbar', twoColumn: false, base: 'harvard' },
 ]
 
 export const templateInfo = (id: TemplateId) => TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0]
@@ -88,19 +89,20 @@ export function templateColumns(id: TemplateId): ('main' | 'side')[] {
   return !t.twoColumn ? [] : t.profileInSide ? ['side', 'main'] : ['main', 'side']
 }
 
-export const FONTS: { id: string; label: string; family: string; serif?: boolean }[] = [
+/** `static`: real font cuts, embedded as TrueType in the PDF (variable fonts become Type 3). */
+export const FONTS: { id: string; label: string; family: string; serif?: boolean; static?: boolean }[] = [
   { id: 'open-sans', label: 'Open Sans', family: "'Open Sans Variable', sans-serif" },
   { id: 'noto-sans', label: 'Noto Sans', family: "'Noto Sans Variable', sans-serif" },
   { id: 'inter', label: 'Inter', family: "'Inter Variable', sans-serif" },
   { id: 'roboto', label: 'Roboto', family: "'Roboto Variable', sans-serif" },
-  { id: 'lato', label: 'Lato', family: "'Lato', sans-serif" },
-  { id: 'source-sans', label: 'Source Sans 3', family: "'Source Sans 3 Variable', sans-serif" },
+  { id: 'lato', label: 'Lato', family: "'Lato', sans-serif", static: true },
+  { id: 'source-sans', label: 'Source Sans 3', family: "'Source Sans 3', sans-serif", static: true },
   { id: 'ibm-plex', label: 'IBM Plex Sans', family: "'IBM Plex Sans Variable', sans-serif" },
   { id: 'montserrat', label: 'Montserrat', family: "'Montserrat Variable', sans-serif" },
   { id: 'raleway', label: 'Raleway', family: "'Raleway Variable', sans-serif" },
   { id: 'merriweather', label: 'Merriweather', family: "'Merriweather Variable', serif", serif: true },
   { id: 'lora', label: 'Lora', family: "'Lora Variable', serif", serif: true },
-  { id: 'eb-garamond', label: 'EB Garamond', family: "'EB Garamond Variable', serif", serif: true },
+  { id: 'eb-garamond', label: 'EB Garamond', family: "'EB Garamond', serif", serif: true, static: true },
   { id: 'playfair', label: 'Playfair Display', family: "'Playfair Display Variable', serif", serif: true },
 ]
 
@@ -177,6 +179,25 @@ export const TEMPLATE_DEFAULTS: Record<TemplateId, Partial<Design>> = {
     bodyFont: 'eb-garamond',
     headingFont: 'eb-garamond',
     fontSize: 10.5,
+  },
+  // Harvard structure, tuned for applicant tracking systems: one column, real
+  // text everywhere (no icons, dots or bars), a clean sans for the body text.
+  ats: {
+    headingStyle: 'underline',
+    uppercaseHeadings: true,
+    photoShape: 'rounded',
+    photoSize: 28,
+    skillStyle: 'text',
+    showIcons: false,
+    highlightSummary: false,
+    linkUnderline: false,
+    bodyFont: 'source-sans',
+    headingFont: 'eb-garamond',
+    fontSize: 9.6,
+    lineHeight: 1.32,
+    margin: 11,
+    sectionGap: 3.6,
+    entryGap: 2.2,
   },
 }
 

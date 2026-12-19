@@ -76,7 +76,8 @@ export function contactItems(doc: CVDoc): ContactItem[] {
     items.push({
       key: 'web',
       icon: 'web',
-      text: b.websiteLabel.trim() || b.website.trim(),
+      // ATS only read the visible text: print the address, not a label
+      text: doc.design.template === 'ats' ? prettyUrl(b.website) : b.websiteLabel.trim() || b.website.trim(),
       href: hrefFor(b.website),
     })
   for (const f of b.fields) {
@@ -90,6 +91,21 @@ export function Contacts({ doc, layout }: { doc: CVDoc; layout: 'list' | 'row' |
   const items = contactItems(doc)
   if (!items.length) return null
   const showIcons = doc.design.showIcons
+  if (doc.design.template === 'ats')
+    // one line of plain text with real separators, so parsers keep the fields apart
+    return (
+      <p className="cv-contacts cv-contacts-ats">
+        {items.map((c, i) => (
+          <span key={c.key}>
+            {i > 0 && <span className="cv-sep"> | </span>}
+            <span className="cv-ci">
+              {c.label ? `${c.label}: ` : ''}
+              {c.href ? <a href={c.href}>{c.text}</a> : c.text}
+            </span>
+          </span>
+        ))}
+      </p>
+    )
   return (
     <ul className={`cv-contacts cv-contacts-${layout}`}>
       {items.map((c) => {
@@ -114,6 +130,8 @@ export function Contacts({ doc, layout }: { doc: CVDoc; layout: 'list' | 'row' |
 export function Photo({ doc, size }: { doc: CVDoc; size?: number }) {
   const b = doc.basics
   if (!b.photoVisible) return null
+  // no silhouette on the ATS template: an empty image only adds noise
+  if (!b.photo && doc.design.template === 'ats') return null
   const s = size ?? doc.design.photoSize
   const cls = `cv-photo cv-photo-${doc.design.photoShape}`
   const style = { width: `${s}mm`, height: `${s}mm` }
@@ -144,7 +162,7 @@ export function ProfileBlock({ doc }: { doc: CVDoc }) {
 
 /** Full-width page header for the other templates. */
 const PHOTO_FIRST = new Set(['modern', 'moderntl', 'compact', 'elegant'])
-const CENTERED = new Set(['elegant', 'harvard'])
+const CENTERED = new Set(['elegant', 'harvard', 'ats'])
 
 export function Header({ doc }: { doc: CVDoc }) {
   const b = doc.basics
@@ -237,6 +255,29 @@ function EntryView({ e, ctx }: { e: Entry; ctx: Ctx }) {
     )
   }
 
+  if (d.template === 'ats') {
+    // Harvard rows: organisation + place, role + dates. Each right-hand part is
+    // a single line, so text extraction keeps every field with its entry.
+    return (
+      <div className="cv-entry cv-entry-ats">
+        {(e.title || e.location) && (
+          <div className="cv-entry-row">
+            <span className="cv-entry-title">{e.title}</span>
+            {e.location && <span className="cv-entry-loc">{e.location}</span>}
+          </div>
+        )}
+        {(e.subtitle || dates) && (
+          <div className="cv-entry-row">
+            <span className="cv-entry-sub">{e.subtitle}</span>
+            {dates && <span className="cv-entry-date">{dates}</span>}
+          </div>
+        )}
+        {link}
+        {desc}
+      </div>
+    )
+  }
+
   if (ctx.column === 'side' && !ctx.singleColumn) {
     return (
       <div className="cv-entry cv-entry-stacked">
@@ -314,6 +355,19 @@ function SectionBody({ section, items, ctx }: { section: Section; items: string[
     case 'text':
       return <RichText text={section.text} className="cv-rich cv-text" />
     case 'tags':
+      if (d.template === 'ats')
+        return (
+          <p className="cv-ats-line">
+            {section.tags
+              .filter((t) => t.trim())
+              .map((t, i) => (
+                <span key={i}>
+                  {i > 0 && ', '}
+                  {inline(t)}
+                </span>
+              ))}
+          </p>
+        )
       return (
         <div className="cv-chips">
           {section.tags
@@ -337,6 +391,25 @@ function SectionBody({ section, items, ctx }: { section: Section; items: string[
     }
     case 'skills': {
       const list = section.skills.filter((e) => e.visible && e.name.trim() && (!items || items.includes(e.id)))
+      if (d.template === 'ats') {
+        // keywords as running text: "Java (Expert), TypeScript (Good), …"
+        const words = LEVEL_WORDS[ctx.doc.lang]
+        return (
+          <p className="cv-ats-line">
+            {list.map((s, i) => {
+              // "Fließend (C1)" → "Fließend, C1": no nested brackets
+              const note = (s.detail || words[s.level] || '').replace(/\s*\(([^)]*)\)/g, ', $1')
+              return (
+                <span key={s.id}>
+                  {i > 0 && ', '}
+                  <span className="cv-skill-name">{s.name}</span>
+                  {note && ` (${note})`}
+                </span>
+              )
+            })}
+          </p>
+        )
+      }
       if (d.skillStyle === 'chips')
         return (
           <div className="cv-chips">

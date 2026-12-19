@@ -1,5 +1,70 @@
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react'
-import type { CVDoc } from '../types'
+import type { CVDoc, Lang, SectionPreset } from '../types'
+import { FONTS, templateInfo } from '../defaults'
+
+/** Headings that applicant tracking systems map to their fields reliably. */
+const ATS_HEADINGS: Partial<Record<SectionPreset, Record<Lang, string[]>>> = {
+  summary: { de: ['Profil', 'Kurzprofil', 'Zusammenfassung'], en: ['Summary', 'Profile', 'Professional Summary'] },
+  experience: {
+    de: ['Berufserfahrung', 'Beruflicher Werdegang', 'Praxiserfahrung'],
+    en: ['Work Experience', 'Professional Experience', 'Experience'],
+  },
+  education: { de: ['Ausbildung', 'Bildungsweg', 'Bildung', 'Studium'], en: ['Education'] },
+  projects: { de: ['Projekte'], en: ['Projects'] },
+  skills: {
+    de: ['Kenntnisse', 'IT-Kenntnisse', 'Fachkenntnisse', 'Kompetenzen', 'Fähigkeiten'],
+    en: ['Skills', 'Technical Skills'],
+  },
+  languages: { de: ['Sprachen', 'Sprachkenntnisse'], en: ['Languages'] },
+  certificates: { de: ['Zertifikate', 'Weiterbildungen', 'Weiterbildung'], en: ['Certifications', 'Certificates'] },
+}
+
+/** Extra checks for the ATS template: what parsers stumble over. */
+function atsFindings(doc: CVDoc): Finding[] {
+  const f: Finding[] = []
+  const d = doc.design
+  if (d.template !== 'ats') {
+    if (templateInfo(d.template).twoColumn || (d.skillStyle !== 'text' && d.skillStyle !== 'chips'))
+      f.push({
+        level: 'info',
+        text: 'Für Online-Bewerbungsportale (ATS) ist die einspaltige Vorlage „ATS Harvard“ am sichersten: Spalten, Icons und Punkte-Skalen werden dort oft falsch gelesen.',
+        target: 'list',
+      })
+    return f
+  }
+  for (const s of doc.sections) {
+    if (!s.visible) continue
+    const std = ATS_HEADINGS[s.preset]?.[doc.lang]
+    if (std && !std.some((h) => h.toLowerCase() === s.title.trim().toLowerCase()))
+      f.push({
+        level: 'info',
+        text: `ATS: „${s.title}“ wird evtl. nicht erkannt. Standard-Überschriften wie „${std.slice(0, 2).join('“ oder „')}“ sind sicherer.`,
+        target: s.id,
+      })
+    if (s.kind === 'entries' && ['experience', 'education'].includes(s.preset))
+      for (const e of s.entries)
+        if (e.visible && (!e.title.trim() || !e.subtitle.trim()))
+          f.push({
+            level: 'info',
+            text: `ATS: „${e.title || e.subtitle || 'Eintrag'}“ braucht ${s.preset === 'experience' ? 'Arbeitgeber und Position' : 'Einrichtung und Abschluss'}, damit beides erkannt wird.`,
+            target: s.id,
+          })
+  }
+  const loose = [...new Set([d.bodyFont, d.headingFont])].filter((id) => !FONTS.find((x) => x.id === id)?.static)
+  if (loose.length)
+    f.push({
+      level: 'warn',
+      text: `ATS: ${loose.map((id) => FONTS.find((x) => x.id === id)?.label ?? id).join(' und ')} landet im PDF als Type-3-Schrift, die manche Systeme nicht lesen. Sicher sind Source Sans 3, EB Garamond und Lato.`,
+      target: 'list',
+    })
+  if (doc.basics.photo && doc.basics.photoVisible)
+    f.push({
+      level: 'info',
+      text: 'ATS ignorieren das Foto. In Deutschland ist es üblich, für internationale Stellen lass es besser weg.',
+      target: 'basics',
+    })
+  return f
+}
 
 type Level = 'error' | 'warn' | 'info'
 interface Finding {
@@ -17,7 +82,7 @@ function analyse(doc: CVDoc, pages: number): Finding[] {
     f.push({ level: 'warn', text: `E-Mail „${b.email}“ sieht ungültig aus.`, target: 'basics' })
   if (!b.phone.trim()) f.push({ level: 'warn', text: 'Telefonnummer fehlt.', target: 'basics' })
   if (!b.title.trim()) f.push({ level: 'info', text: 'Eine Berufsbezeichnung unter dem Namen hilft beim schnellen Einordnen.', target: 'basics' })
-  if (!b.photo && b.photoVisible)
+  if (!b.photo && b.photoVisible && doc.design.template !== 'ats')
     f.push({ level: 'warn', text: 'Statt eines Fotos ist der Platzhalter zu sehen. Lade ein Foto hoch oder entferne den Platzhalter.', target: 'basics' })
   else if (doc.lang === 'de' && !b.photo) f.push({ level: 'info', text: 'In Deutschland ist ein Bewerbungsfoto üblich (aber optional).', target: 'basics' })
 
@@ -88,7 +153,7 @@ function analyse(doc: CVDoc, pages: number): Finding[] {
     if (doc.lang === 'de' && en.test(s.title) && !de.test(s.title))
       f.push({ level: 'info', text: `Sprache ist Deutsch, aber „${s.title}“ ist englisch.`, target: s.id })
   }
-  return f
+  return [...f, ...atsFindings(doc)]
 }
 
 const ICON = {
