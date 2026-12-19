@@ -1801,3 +1801,56 @@ code {
   font-size: 13px;
   margin-top: 0.5rem;
 }
+
+/* =============== combined PDF export =============== */
+.bundle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.bundle-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s;
+}
+.bundle-item.on {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.bundle-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+.bundle-main input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+.bundle-pos {
+  width: 1.2em;
+  text-align: center;
+  color: var(--accent);
+  font-weight: 600;
+}
+.bundle-item:not(.on) .bundle-pos {
+  color: var(--fg-3);
+}
+.bundle-total {
+  align-self: center;
+}
+.btn.full + .btn.full {
+  margin-top: 0.5rem;
+}

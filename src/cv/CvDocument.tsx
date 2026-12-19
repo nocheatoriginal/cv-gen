@@ -192,21 +192,8 @@ function paginate(root: HTMLElement, s: ReturnType<typeof useCvStructure>): Page
   return pages
 }
 
-/**
- * Preview + hidden print copy. Pages are laid out by measuring each block,
- * so the preview shows exactly what the PDF will contain.
- */
-export function CvDocument({
-  doc,
-  selected,
-  onSelect,
-  onPageCount,
-}: {
-  doc: CVDoc
-  selected?: string | null
-  onSelect?: (id: string) => void
-  onPageCount?: (n: number) => void
-}) {
+/** Measures a document off-screen and splits it into A4 pages. */
+function usePagination(doc: CVDoc) {
   const s = useCvStructure(doc)
   const measureRef = useRef<HTMLDivElement>(null)
   const [pages, setPages] = useState<PageLayout[] | null>(null)
@@ -233,18 +220,36 @@ export function CvDocument({
     }
   }, [run])
 
-  // Re-measure once the photo has decoded (layout uses fixed size, but be safe).
+  // Re-measure once the photo / signature has decoded.
   useEffect(() => {
-    if (!doc.basics.photo) return
-    const img = new Image()
-    img.onload = () => run()
-    img.src = doc.basics.photo
-  }, [doc.basics.photo, run])
+    for (const src of [doc.basics.photo, doc.signature.image]) {
+      if (!src) continue
+      const img = new Image()
+      img.onload = () => run()
+      img.src = src
+    }
+  }, [doc.basics.photo, doc.signature.image, run])
 
-  const fallback: PageLayout[] = [
-    { main: s.blocks.main.map((b) => b.key), side: s.blocks.side.map((b) => b.key) },
-  ]
-  const shown = pages ?? fallback
+  const fallback: PageLayout[] = [{ main: s.blocks.main.map((b) => b.key), side: s.blocks.side.map((b) => b.key) }]
+  return { pages: pages ?? fallback, measure: <Measure doc={doc} measureRef={measureRef} /> }
+}
+
+/**
+ * Preview + hidden print copy. Pages are laid out by measuring each block,
+ * so the preview shows exactly what the PDF will contain.
+ */
+export function CvDocument({
+  doc,
+  selected,
+  onSelect,
+  onPageCount,
+}: {
+  doc: CVDoc
+  selected?: string | null
+  onSelect?: (id: string) => void
+  onPageCount?: (n: number) => void
+}) {
+  const { pages: shown, measure } = usePagination(doc)
 
   useEffect(() => {
     onPageCount?.(shown.length)
@@ -252,7 +257,7 @@ export function CvDocument({
 
   return (
     <>
-      <Measure doc={doc} measureRef={measureRef} />
+      {measure}
       <div className="cv-pages">
         {shown.map((p, i) => (
           <div className="cv-page-shell" key={i}>
@@ -270,5 +275,32 @@ export function CvDocument({
         document.body,
       )}
     </>
+  )
+}
+
+function BundleDoc({ doc, onPageCount }: { doc: CVDoc; onPageCount: (id: string, n: number) => void }) {
+  const { pages, measure } = usePagination(doc)
+  useEffect(() => onPageCount(doc.id, pages.length), [doc.id, pages.length, onPageCount])
+  return (
+    <div className="print-doc">
+      {measure}
+      <Pages doc={doc} pages={pages} />
+    </div>
+  )
+}
+
+/**
+ * Print copy of several documents one after another. While mounted it is laid
+ * out in the background; `html.print-bundle` makes the print use it instead of
+ * the active document.
+ */
+export function PrintBundle({ docs, onPageCount }: { docs: CVDoc[]; onPageCount: (id: string, n: number) => void }) {
+  return createPortal(
+    <div className="print-root print-bundle-root">
+      {docs.map((d) => (
+        <BundleDoc key={d.id} doc={d} onPageCount={onPageCount} />
+      ))}
+    </div>,
+    document.body,
   )
 }

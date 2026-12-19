@@ -32,6 +32,7 @@ Der Ordner ist per `.gitignore` von git ausgeschlossen, genau wie PDFs und Bilde
 - **Unterschrift:** Ort, Datum und Unterschrift am Ende. Unterschrift zeichnen (Maus, Trackpad, Stift) oder ein Foto hochladen, das Papier wird automatisch entfernt. Ohne Bild bleibt die Linie zum Unterschreiben auf dem Ausdruck frei.
 - **Prüfung:** Hinweise zu fehlenden Daten, Datumsfehlern, Sortierung, Länge und gemischter Sprache.
 - **Dateien:** Liste aller Varianten (z. B. DE/EN) zum Öffnen, Duplizieren, Löschen; PDF über den Druckdialog („Als PDF speichern“, ⌘P); JSON-Export/-Import.
+- **Varianten kombinieren:** Über den Pfeil neben „PDF herunterladen“ mehrere Varianten (z. B. Deutsch und Englisch) auswählen, mit Pfeiltasten sortieren und als ein PDF speichern. Jede Variante beginnt auf einer neuen Seite.
 - **Sichtschutz** (Augen-Icon oder ⌃⇧H): macht alle persönlichen Daten in der Oberfläche unkenntlich. Der PDF-Export ist davon nicht betroffen.
 - Rückgängig/Wiederholen (⌘Z / ⌘⇧Z), Hell/Dunkel, Zoom.
 

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Check, Copy, Download, FilePlus2, FileText, Languages, Printer, Trash2, Upload } from 'lucide-react'
+import { Check, Copy, Download, FilePlus2, FileText, Languages, Layers, Printer, Trash2, Upload } from 'lucide-react'
 import type { CVDoc } from '../types'
 import { blankDoc, normalizeDoc, translateHeadings, uid } from '../defaults'
 import { CV_FOLDER, toDataUrl, type DocsApi } from '../store'
@@ -31,7 +31,7 @@ export function printPdf(doc: CVDoc) {
 
 const fmt = (t: number) => new Date(t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })
 
-export function FilesTab({ api, onAdd }: { api: DocsApi; onAdd: (d: CVDoc) => void }) {
+export function FilesTab({ api, onAdd, onBundle }: { api: DocsApi; onAdd: (d: CVDoc) => void; onBundle: () => void }) {
   const { doc } = api
   const fileRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
@@ -119,6 +119,9 @@ export function FilesTab({ api, onAdd }: { api: DocsApi; onAdd: (d: CVDoc) => vo
         </p>
         <button className="btn primary full" onClick={() => printPdf(doc)}>
           <Printer size={16} /> PDF herunterladen
+        </button>
+        <button className="btn full" onClick={onBundle} disabled={api.docs.length < 2} title="z. B. Deutsch und Englisch in einem PDF">
+          <Layers size={16} /> Varianten kombinieren …
         </button>
       </section>
 

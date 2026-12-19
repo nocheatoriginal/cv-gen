@@ -973,4 +973,17 @@
     break-after: auto;
     page-break-after: auto;
   }
+  /* combined export: several documents in one PDF */
+  html:not(.print-bundle) .print-bundle-root,
+  html.print-bundle .print-root:not(.print-bundle-root) {
+    display: none !important;
+  }
+  .print-bundle-root .print-doc .cv-page:last-child {
+    break-after: page;
+    page-break-after: always;
+  }
+  .print-bundle-root .print-doc:last-child .cv-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
 }

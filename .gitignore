@@ -18,3 +18,4 @@ cvs/
 # System
 .DS_Store
 *.log
+*.tsbuildinfo

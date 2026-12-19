@@ -9,6 +9,7 @@ import {
   FilePlus2,
   FileText,
   Languages,
+  Layers,
   Maximize2,
   Minus,
   Moon,
@@ -27,6 +28,7 @@ import { DesignTab } from './editor/DesignTab'
 import { CheckTab } from './editor/CheckTab'
 import { downloadJson, FilesTab, printPdf } from './editor/FilesTab'
 import { Popover } from './editor/ui'
+import { BundleDialog } from './editor/BundleDialog'
 import type { CVDoc } from './types'
 
 type Tab = 'write' | 'design' | 'check' | 'files'
@@ -55,6 +57,7 @@ function Editor({ api }: { api: DocsApi }) {
   const [privacy, setPrivacy] = usePref('privacy', false)
   const [docMenu, setDocMenu] = useState(false)
   const [pdfMenu, setPdfMenu] = useState(false)
+  const [bundle, setBundle] = useState(false)
   const previewRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -260,6 +263,15 @@ function Editor({ api }: { api: DocsApi }) {
                 className="menu-item"
                 onClick={() => {
                   setPdfMenu(false)
+                  setBundle(true)
+                }}
+              >
+                <Layers size={15} /> Varianten zu einem PDF kombinieren …
+              </button>
+              <button
+                className="menu-item"
+                onClick={() => {
+                  setPdfMenu(false)
                   downloadJson(doc)
                 }}
               >
@@ -270,6 +282,7 @@ function Editor({ api }: { api: DocsApi }) {
         </div>
       </header>
 
+      {bundle && <BundleDialog docs={api.docs} activeId={doc.id} onClose={() => setBundle(false)} />}
       {api.saveError && <div className="banner c-error">{api.saveError}</div>}
       {privacy && (
         <div className="privacy-banner">
@@ -282,7 +295,7 @@ function Editor({ api }: { api: DocsApi }) {
           {tab === 'write' && <WriteTab doc={doc} update={update} view={view} setView={setView} />}
           {tab === 'design' && <DesignTab doc={doc} update={update} />}
           {tab === 'check' && <CheckTab doc={doc} pages={pages} open={(t) => select(t === 'list' ? 'list' : t)} />}
-          {tab === 'files' && <FilesTab api={api} onAdd={api.add} />}
+          {tab === 'files' && <FilesTab api={api} onAdd={api.add} onBundle={() => setBundle(true)} />}
         </aside>
 
         <main className="preview" ref={previewRef} onClick={(e) => e.target === e.currentTarget && tab === 'write' && setView('list')}>
