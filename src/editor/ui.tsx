@@ -311,6 +311,29 @@ export function useSortable(onDrop: (id: string, target: DropTarget) => void) {
   }
 }
 
+/**
+ * Keyboard handling for modal dialogs: Escape closes, ⌘P / Ctrl+P runs
+ * `onPrint` instead of the app-wide print shortcut (capture phase wins).
+ */
+export function useModalKeys(onClose: () => void, onPrint?: () => void) {
+  const ref = useRef({ onClose, onPrint })
+  ref.current = { onClose, onPrint }
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation()
+        ref.current.onClose()
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p' && ref.current.onPrint) {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        ref.current.onPrint()
+      }
+    }
+    window.addEventListener('keydown', key, true)
+    return () => window.removeEventListener('keydown', key, true)
+  }, [])
+}
+
 /** Popover menu that closes on outside click / Escape. */
 export function Popover({
   open,

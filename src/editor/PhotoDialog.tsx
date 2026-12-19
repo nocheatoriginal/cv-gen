@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { ImagePlus, RotateCcw, X } from 'lucide-react'
 import type { PhotoShape } from '../types'
-import { Slider } from './ui'
+import { Slider, useModalKeys } from './ui'
 
 const VIEW = 280 // px, crop viewport
 const OUT = 640 // px, exported image size
@@ -27,6 +27,7 @@ export function PhotoDialog({
   const [pos, setPos] = useState({ x: 0, y: 0 }) // offset of image centre from viewport centre, px
   const fileRef = useRef<HTMLInputElement>(null)
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null)
+  useModalKeys(onClose)
 
   useEffect(() => {
     if (!src) {

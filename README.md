@@ -21,9 +21,9 @@ Der Ordner ist per `.gitignore` von git ausgeschlossen, genau wie PDFs und Bilde
 
 | Design & Vorlagen | Grunddaten (helles Design) |
 | --- | --- |
-| ![Design-Tab mit Vorlage „Modern“](docs/screenshots/design.png) | ![Grunddaten mit Foto-Platzhalter](docs/screenshots/light-basics.png) |
-| **Dateien & Sichtschutz** | |
-| ![Varianten-Liste mit aktivem Sichtschutz](docs/screenshots/files-privacy.png) | |
+| ![Design-Tab mit Vorlagen-Auswahl](docs/screenshots/design.png) | ![Grunddaten mit Foto-Platzhalter](docs/screenshots/light-basics.png) |
+| **Dateien & Sichtschutz** | **Varianten kombinieren** |
+| ![Varianten-Liste mit aktivem Sichtschutz](docs/screenshots/files-privacy.png) | ![DE- und EN-Variante in einem PDF](docs/screenshots/bundle.png) |
 
 
 - **Schreiben:** Grunddaten inkl. Foto-Upload mit Zuschnitt (ohne Foto erscheint ein Platzhalter, den man entfernen kann), eigene Kontaktfelder (LinkedIn, GitHub, …), Abschnitte hinzufügen, umbenennen, ausblenden, per Drag & Drop sortieren, Haupt- oder Seitenspalte wählen. Für Überschriften gibt es Vorschläge (z. B. „Kenntnisse“, „IT-Kenntnisse“, „Tech-Stack“). Einträge können mehrere Zeiträume haben (z. B. bei Unterbrechungen durch Praxis- oder Auslandssemester). Beschreibungen: `- ` = Aufzählung, `**fett**`, `*kursiv*`, `[Text](url)`.

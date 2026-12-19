@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import { ChevronRight, Eraser, PenLine, Trash2, Upload, X } from 'lucide-react'
 import type { CVDoc, Signature } from '../types'
 import { signatureDate } from '../cv/blocks'
-import { Field, IconButton, Segmented, TextInput, Toggle } from './ui'
+import { Field, IconButton, Segmented, TextInput, Toggle, useModalKeys } from './ui'
 
 type Update = (fn: (d: CVDoc) => CVDoc, key?: string) => void
 
@@ -98,6 +98,7 @@ function SignatureDialog({ onSave, onClose }: { onSave: (png: string) => void; o
   const last = useRef<{ x: number; y: number; mx: number; my: number } | null>(null)
   const [ink, setInk] = useState<Ink>('blue')
   const [empty, setEmpty] = useState(true)
+  useModalKeys(onClose)
 
   useEffect(() => {
     const c = canvas.current!

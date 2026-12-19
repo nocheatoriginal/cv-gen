@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Printer, X } from 'lucide-react'
 import type { CVDoc } from '../types'
 import { PrintBundle } from '../cv/CvDocument'
 import { usePref } from '../store'
 import { fileBase } from './FilesTab'
+import { useModalKeys } from './ui'
 
 interface Choice {
   id: string
@@ -15,12 +16,15 @@ function useChoices(docs: CVDoc[], activeId: string) {
   const [saved, setSaved] = usePref<Choice[]>('bundle', [])
   const choices = useMemo(() => {
     const known = saved.filter((c) => docs.some((d) => d.id === c.id))
+    // first use (or every saved variant deleted since): preselect the open
+    // document and the variants in the other language(s)
+    const first = !known.length
+    const lang = docs.find((x) => x.id === activeId)?.lang
     const fresh = docs
       .filter((d) => !known.some((c) => c.id === d.id))
-      // first use: the open document and one in the other language are preselected
-      .map((d) => ({ id: d.id, on: !saved.length && (d.id === activeId || d.lang !== docs.find((x) => x.id === activeId)?.lang) }))
+      .map((d) => ({ id: d.id, on: first && (d.id === activeId || d.lang !== lang) }))
     const list = [...known, ...fresh]
-    if (!saved.length) list.sort((a, b) => (a.id === activeId ? -1 : b.id === activeId ? 1 : 0))
+    if (first) list.sort((a, b) => (a.id === activeId ? -1 : b.id === activeId ? 1 : 0))
     return list
   }, [saved, docs, activeId])
   return [choices, setSaved] as const
@@ -51,10 +55,12 @@ export function BundleDialog({ docs, activeId, onClose }: { docs: CVDoc[]; activ
   }
 
   const print = () => {
+    if (!selected.length) return
     const root = document.documentElement
     const prev = document.title
     document.title = bundleFileName(selected) // Chrome suggests the title as file name
     root.classList.add('print-bundle')
+    // afterprint only: in some browsers print() returns before the dialog closes
     const done = () => {
       root.classList.remove('print-bundle')
       document.title = prev
@@ -62,8 +68,10 @@ export function BundleDialog({ docs, activeId, onClose }: { docs: CVDoc[]; activ
     }
     window.addEventListener('afterprint', done)
     window.print()
-    setTimeout(done, 500)
   }
+  // never leave the bundle layout active after the dialog is gone
+  useEffect(() => () => document.documentElement.classList.remove('print-bundle'), [])
+  useModalKeys(onClose, print)
 
   return (
     <div className="modal-backdrop" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
