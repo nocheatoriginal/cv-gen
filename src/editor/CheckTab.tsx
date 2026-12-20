@@ -2,6 +2,40 @@ import type { CSSProperties } from 'react'
 import { AlertTriangle, CheckCircle2, CircleDot, Info, XCircle } from 'lucide-react'
 import type { CVDoc, Lang, SectionPreset } from '../types'
 import { FONTS, templateInfo } from '../defaults'
+import { signatureDate } from '../cv/blocks'
+
+/** Bullet and decoration symbols that often turn into garbage when parsed. */
+const SYMBOLS = /[►▸▶●■▪◆◇◈➤➔➢✓✔✗★☆→⇒❖]/g
+const MONTHS =
+  /\b(januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|may|june|july|october|december|jan|feb|mär|mar|apr|jun|jul|aug|sept?|okt|oct|nov|dez|dec)\.? (19|20)\d{2}/gi
+
+/** All text that ends up in the PDF (roughly), for word counts and pattern checks. */
+function docText(doc: CVDoc): string {
+  const b = doc.basics
+  const parts: string[] = [b.name, b.title, b.email, b.phone, b.location, b.website, ...b.fields.map((f) => `${f.label} ${f.value}`)]
+  for (const s of doc.sections) {
+    if (!s.visible) continue
+    parts.push(s.title)
+    if (s.kind === 'text') parts.push(s.text)
+    if (s.kind === 'tags') parts.push(...s.tags)
+    if (s.kind === 'entries')
+      for (const e of s.entries) if (e.visible) parts.push(e.title, e.subtitle, e.location, e.description)
+    if (s.kind === 'skills') for (const k of s.skills) if (k.visible) parts.push(k.name, k.detail)
+  }
+  if (doc.signature.visible) parts.push(doc.signature.place, signatureDate(doc))
+  return parts.filter(Boolean).join(' ')
+}
+
+type DateFamily = 'slash' | 'dot' | 'month'
+const FAMILY_LABEL: Record<DateFamily, string> = { slash: '03/2024', dot: '03.2024 bzw. 20.03.2024', month: 'März 2024 bzw. Mar 2024' }
+/** Date notations found in free text (descriptions, signature line). */
+function dateFamilies(text: string): Set<DateFamily> {
+  const f = new Set<DateFamily>()
+  if (/\b(0[1-9]|1[0-2])\/(19|20)\d{2}\b/.test(text)) f.add('slash')
+  if (/\b(0[1-9]|1[0-2])\.(19|20)\d{2}\b/.test(text)) f.add('dot')
+  if (text.match(MONTHS)) f.add('month')
+  return f
+}
 
 /** Headings that applicant tracking systems map to their fields reliably. */
 const ATS_HEADINGS: Partial<Record<SectionPreset, Record<Lang, string[]>>> = {
@@ -53,12 +87,21 @@ export function atsScore(doc: CVDoc, pages: number): { score: number; criteria: 
     target: 'list',
   })
 
-  const plainText = (ats || !d.showIcons ? 5 : 0) + (ats || d.skillStyle === 'text' || d.skillStyle === 'chips' ? 5 : 0)
+  const text = docText(doc)
+  const symbols = text.match(SYMBOLS) ?? []
+  const icons = ats || !d.showIcons
+  const skillText = ats || d.skillStyle === 'text' || d.skillStyle === 'chips'
   c.push({
-    label: 'Nur echter Text (keine Icons, Punkte, Balken)',
-    points: plainText,
+    label: 'Nur echter Text (keine Icons, Skalen, Sonderzeichen)',
+    points: (icons ? 4 : 0) + (skillText ? 3 : 0) + (symbols.length ? 0 : 3),
     max: 10,
-    hint: 'Icons und Punkte-Skalen sind für ein ATS unsichtbar. Schalte Icons aus und zeige Kenntnisse als Text.',
+    hint: [
+      !icons && 'Icons sind für ein ATS unsichtbar, schalte sie aus.',
+      !skillText && 'Zeige Kenntnisse als Text statt als Punkte oder Balken.',
+      symbols.length > 0 && `${symbols.length}× Sonderzeichen wie „${symbols[0]}“ gefunden. Pfeile, Häkchen und Sterne werden beim Auslesen oft zu Zeichensalat, nutze normale Aufzählungen.`,
+    ]
+      .filter(Boolean)
+      .join(' '),
     target: 'list',
   })
 
@@ -101,8 +144,8 @@ export function atsScore(doc: CVDoc, pages: number): { score: number; criteria: 
   const gap = core.find((s) => s.entries.some((e) => e.visible && !complete.includes(e)))
   c.push({
     label: 'Einträge mit Arbeitgeber/Schule, Position/Abschluss und Datum',
-    points: Math.round(15 * ratio(complete.length, entries.length)),
-    max: 15,
+    points: Math.round(10 * ratio(complete.length, entries.length)),
+    max: 10,
     hint: 'Ein ATS ordnet nur vollständige Einträge zu. Ergänze die fehlenden Felder.',
     target: gap?.id ?? 'list',
   })
@@ -129,11 +172,39 @@ export function atsScore(doc: CVDoc, pages: number): { score: number; criteria: 
     target: summary?.id ?? 'list',
   })
 
+  // one notation for all dates: entries use the design's format, free text
+  // (descriptions, signature line) may add another one
+  const entryFamily: DateFamily | null =
+    d.dateFormat === 'MM/YYYY' ? 'slash' : d.dateFormat === 'MM.YYYY' ? 'dot' : d.dateFormat === 'YYYY' ? null : 'month'
+  const families = dateFamilies(text)
+  if (entryFamily && entries.some((e) => e.start.trim())) families.add(entryFamily)
+  const sig = doc.signature.visible ? signatureDate(doc) : ''
+  const sigFamilies = sig ? dateFamilies(sig) : new Set<DateFamily>()
+  const bySignature = families.size > 1 && entryFamily && [...sigFamilies].some((f) => f !== entryFamily)
   c.push({
-    label: 'Länge 1–2 Seiten',
-    points: pages <= 2 ? 5 : 0,
+    label: 'Einheitliche Zeitangaben',
+    points: d.dateFormat === 'YYYY' ? 3 : families.size > 1 ? 2 : 5,
     max: 5,
-    hint: 'Kürze auf höchstens zwei Seiten.',
+    hint:
+      d.dateFormat === 'YYYY'
+        ? 'Nur Jahreszahlen sind ungenau. Monat und Jahr (MM/JJJJ) lassen ein ATS die Berufsjahre berechnen.'
+        : bySignature
+          ? `Das Unterschriftsdatum „${sig}“ hat ein anderes Format als die Zeiträume (${FAMILY_LABEL[entryFamily]}). Prüftools werten das als gemischte Formate. Trag bei der Unterschrift ein Datum im selben Format ein oder blende die Unterschrift für Online-Bewerbungen aus.`
+          : `Gemischte Datumsformate (${[...families].map((f) => FAMILY_LABEL[f]).join(', ')}). Nutze überall ein Format, am sichersten MM/JJJJ.`,
+    target: bySignature ? 'signature' : 'list',
+  })
+
+  const words = text.split(/\s+/).filter(Boolean).length
+  c.push({
+    label: 'Umfang',
+    points: pages > 3 || words > 1600 ? 0 : words < 150 ? 2 : pages === 3 ? 3 : 5,
+    max: 5,
+    hint:
+      pages > 3 || words > 1600
+        ? 'Zu lang. Zwei, höchstens drei Seiten reichen.'
+        : words < 150
+          ? `Mit ${words} Wörtern sehr knapp. Zwei bis vier Stichpunkte pro Station liefern die Begriffe, nach denen ein ATS sucht.`
+          : 'Üblich sind 1–2 Seiten.',
     target: 'list',
   })
 
