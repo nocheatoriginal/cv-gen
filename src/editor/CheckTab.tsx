@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react'
 import { AlertTriangle, CheckCircle2, CircleDot, Info, XCircle } from 'lucide-react'
 import type { CVDoc, Lang, SectionPreset } from '../types'
 import { FONTS, templateInfo } from '../defaults'
-import { signatureDate } from '../cv/blocks'
 
 /** Bullet and decoration symbols that often turn into garbage when parsed. */
 const SYMBOLS = /[►▸▶●■▪◆◇◈➤➔➢✓✔✗★☆→⇒❖]/g
@@ -22,7 +21,9 @@ function docText(doc: CVDoc): string {
       for (const e of s.entries) if (e.visible) parts.push(e.title, e.subtitle, e.location, e.description)
     if (s.kind === 'skills') for (const k of s.skills) if (k.visible) parts.push(k.name, k.detail)
   }
-  if (doc.signature.visible) parts.push(doc.signature.place, signatureDate(doc))
+  // the signature date comes from the template (local date style), so it is
+  // left out of the date checks on purpose
+  if (doc.signature.visible) parts.push(doc.signature.place)
   return parts.filter(Boolean).join(' ')
 }
 
@@ -178,9 +179,6 @@ export function atsScore(doc: CVDoc, pages: number): { score: number; criteria: 
     d.dateFormat === 'MM/YYYY' ? 'slash' : d.dateFormat === 'MM.YYYY' ? 'dot' : d.dateFormat === 'YYYY' ? null : 'month'
   const families = dateFamilies(text)
   if (entryFamily && entries.some((e) => e.start.trim())) families.add(entryFamily)
-  const sig = doc.signature.visible ? signatureDate(doc) : ''
-  const sigFamilies = sig ? dateFamilies(sig) : new Set<DateFamily>()
-  const bySignature = families.size > 1 && entryFamily && [...sigFamilies].some((f) => f !== entryFamily)
   c.push({
     label: 'Einheitliche Zeitangaben',
     points: d.dateFormat === 'YYYY' ? 3 : families.size > 1 ? 2 : 5,
@@ -188,10 +186,8 @@ export function atsScore(doc: CVDoc, pages: number): { score: number; criteria: 
     hint:
       d.dateFormat === 'YYYY'
         ? 'Nur Jahreszahlen sind ungenau. Monat und Jahr (MM/JJJJ) lassen ein ATS die Berufsjahre berechnen.'
-        : bySignature
-          ? `Das Unterschriftsdatum „${sig}“ hat ein anderes Format als die Zeiträume (${FAMILY_LABEL[entryFamily]}). Prüftools werten das als gemischte Formate. Trag bei der Unterschrift ein Datum im selben Format ein oder blende die Unterschrift für Online-Bewerbungen aus.`
-          : `Gemischte Datumsformate (${[...families].map((f) => FAMILY_LABEL[f]).join(', ')}). Nutze überall ein Format, am sichersten MM/JJJJ.`,
-    target: bySignature ? 'signature' : 'list',
+        : `Gemischte Datumsformate (${[...families].map((f) => FAMILY_LABEL[f]).join(', ')}). Nutze überall ein Format, am sichersten MM/JJJJ.`,
+    target: 'list',
   })
 
   const words = text.split(/\s+/).filter(Boolean).length
