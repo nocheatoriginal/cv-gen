@@ -48,7 +48,7 @@ const ATS_HEADINGS: Partial<Record<SectionPreset, Record<Lang, string[]>>> = {
   education: { de: ['Ausbildung', 'Bildungsweg', 'Bildung', 'Studium'], en: ['Education'] },
   projects: { de: ['Projekte'], en: ['Projects'] },
   skills: {
-    de: ['Kenntnisse', 'IT-Kenntnisse', 'Fachkenntnisse', 'Kompetenzen', 'Fähigkeiten'],
+    de: ['Kenntnisse', 'Technische Kenntnisse', 'IT-Kenntnisse', 'Fachkenntnisse', 'Kompetenzen', 'Fähigkeiten'],
     en: ['Skills', 'Technical Skills'],
   },
   languages: { de: ['Sprachen', 'Sprachkenntnisse'], en: ['Languages'] },
